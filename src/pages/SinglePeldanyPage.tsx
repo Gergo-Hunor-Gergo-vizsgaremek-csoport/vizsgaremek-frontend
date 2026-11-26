@@ -21,6 +21,7 @@ export function SinglePeldanyPage()
     const [peldanyType, setType] = useState<TypeReadDto>();
     const [peldanyList, setPeldanyList] = useState<PeldanyReadDto[]>([]);
     const [children, setChildren] = useState<PeldanyReadDto[]>([]);
+    const [child, setChild] = useState<PeldanyReadDto>();
     const [pageNumber, setPageNumber] = useState(1);
     const [maxPage, setMaxPage] =useState(1);
     const [clickedChild, setClickedChild] = useState(false);
@@ -56,13 +57,9 @@ export function SinglePeldanyPage()
 
             let childList = await peldanyService.getChildren(result.id, childLimit, childLimit * (pageNumber - 1));
             setChildren(childList);
-            console.log(`Neki ezek a gyermekei vannak: ${childList.map(c=>c.id)}`);
 
             let childrenCount = await peldanyService.childrenCounter(result.id);
             setMaxPage(Math.ceil(childrenCount / childLimit));
-            console.log(`Na itten van az aktuális childList hosszúsága, ebből kéne kiszámolni, hogy mennyi oldal lehet összesen: `);
-
-
         }
     }
 
@@ -86,19 +83,19 @@ export function SinglePeldanyPage()
 
     function ChildPageTurner()
     {
-        if(peldany)
+        if(children.length > 0 && child)
         {
-            let place = children.map(x => x.id).indexOf(peldany.id);
-            navigate(`/single/${peldanyList[place + 1].id}`, {replace: true});
+            let place = children.map(x => x.id).indexOf(child.id);
+            navigate(`/single/${children[place + 1].id}`, {replace: true});
         }
     }
 
     function ChildPageBackTurner()
     {
-        if(peldany)
+        if(children.length > 0 && child)
         {
-            let place = peldanyList.map(x => x.id).indexOf(peldany.id);
-            navigate(`/single/${peldanyList[place - 1].id}`, {replace: true});
+            let place = peldanyList.map(x => x.id).indexOf(child.id);
+            navigate(`/single/${children[place - 1].id}`, {replace: true});
         }
     }
 
@@ -116,6 +113,9 @@ export function SinglePeldanyPage()
         {
             navigate(`/single/${id}`, {replace: true});
             setClickedChild(true);
+            setChild(children.find(x=>x.id == id));
+            console.log(`Muta a children-t: ${children}`);
+            console.log(`Ez a child értéke: ${child}`);
         }
     }
 
