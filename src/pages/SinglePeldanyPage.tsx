@@ -3,6 +3,7 @@ import {useContainer} from "../services/ServiceContext.tsx";
 import {useParams} from "react-router";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
+import {useLocation} from "react-router";
 import type {TypeReadDto} from "../dtos/TypeReadDto.ts";
 import type {PeldanyReadDto} from "../dtos/PeldanyReadDto.ts";
 import {PeldanyService} from "../services/PeldanyService.ts";
@@ -20,17 +21,19 @@ export function SinglePeldanyPage()
     const [peldany,setPeldany] = useState<PeldanyReadDto>();
     const [peldanyType, setType] = useState<TypeReadDto>();
     const [peldanyList, setPeldanyList] = useState<PeldanyReadDto[]>([]);
+    const [pageChildren, setPageChildren] = useState<PeldanyReadDto[]>([]);
     const [children, setChildren] = useState<PeldanyReadDto[]>([]);
-    const [child, setChild] = useState<PeldanyReadDto>();
     const [pageNumber, setPageNumber] = useState(1);
     const [maxPage, setMaxPage] =useState(1);
     const [clickedChild, setClickedChild] = useState(false);
     const childLimit:number = 10;
+    const location = useLocation();
+    const siblingList: PeldanyReadDto[] = location.state?.siblingList || [];
 
     useEffect(() => {
         console.log("Alagút az éjszaka, fut a vonat!");
         Load();
-    }, [useParams(), pageNumber]);
+    }, [peldanyId, pageNumber]);
 
 
     async function Load()
@@ -55,11 +58,14 @@ export function SinglePeldanyPage()
             let list = await peldanyService.getByTypeId(result.typeId,count,0);
             setPeldanyList(list);
 
-            let childList = await peldanyService.getChildren(result.id, childLimit, childLimit * (pageNumber - 1));
-            setChildren(childList);
-
             let childrenCount = await peldanyService.childrenCounter(result.id);
             setMaxPage(Math.ceil(childrenCount / childLimit));
+
+            let childList = await peldanyService.getChildren(result.id, childLimit, childLimit * (pageNumber - 1));
+            setPageChildren(childList);
+
+            let allChildrenList = await peldanyService.getChildren(result.id, childrenCount,0);
+            setChildren(allChildrenList);
         }
     }
 
@@ -81,21 +87,28 @@ export function SinglePeldanyPage()
         }
     }
 
-    function ChildPageTurner()
-    {
-        if(children.length > 0 && child)
-        {
-            let place = children.map(x => x.id).indexOf(child.id);
-            navigate(`/single/${children[place + 1].id}`, {replace: true});
+    function ChildPageTurner() {
+        if (peldany && siblingList.length > 0) {
+            const place = siblingList.findIndex(x => x.id === peldany.id);
+            if (place !== -1 && place + 1 < siblingList.length) {
+                navigate(`/single/${siblingList[place + 1].id}`, {
+                    replace: true,
+                    state: { siblingList, parentId: location.state?.parentId }
+                });
+            }
         }
     }
 
     function ChildPageBackTurner()
     {
-        if(children.length > 0 && child)
-        {
-            let place = peldanyList.map(x => x.id).indexOf(child.id);
-            navigate(`/single/${children[place - 1].id}`, {replace: true});
+        if (peldany && siblingList.length > 0) {
+            const place = siblingList.findIndex(x => x.id === peldany.id);
+            if (place !== -1 && place - 1 < siblingList.length) {
+                navigate(`/single/${siblingList[place - 1].id}`, {
+                    replace: true,
+                    state: { siblingList, parentId: location.state?.parentId }
+                });
+            }
         }
     }
 
@@ -111,11 +124,13 @@ export function SinglePeldanyPage()
     {
         if(peldany)
         {
-            navigate(`/single/${id}`, {replace: true});
+            navigate(`/single/${id}`, {replace: true,
+                state: {
+                    siblingList: children,
+                    parentId: peldany?.id
+                }
+            });
             setClickedChild(true);
-            setChild(children.find(x=>x.id == id));
-            console.log(`Muta a children-t: ${children}`);
-            console.log(`Ez a child értéke: ${child}`);
         }
     }
 
@@ -174,7 +189,7 @@ export function SinglePeldanyPage()
                 </table>
                 {children !== null &&(
                     (children)?
-                        <DataGrid caption={"Kollekció"} data={children} clickEvent={NavigetToChild} pageNumber={pageNumber} maxPageNumber={maxPage} setPageNumber={setPageNumber} showColums={[true,false,true, true, false, false, false, false, false, false, false, false, false, false]}/>
+                        <DataGrid caption={"Kollekció"} data={pageChildren} clickEvent={NavigetToChild} pageNumber={pageNumber} maxPageNumber={maxPage} setPageNumber={setPageNumber} showColums={[true,false,true, true, false, false, false, false, false, false, false, false, false, false]}/>
                         :
                         <p>Betöltés...</p>
                 )}

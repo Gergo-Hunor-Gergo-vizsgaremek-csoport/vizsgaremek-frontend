@@ -34,7 +34,6 @@ export function PeldanyPage()
 
             let allPeldany = await peldanyService.peldanyCounter(peldanyTypeId);
             setMaxPage(Math.ceil(allPeldany / limit));
-            console.log(`Hát ezek vagy ennyi az oldal álltal megjelenítendő cuccos: ${allPeldany}`);
         } catch (error) {
             console.error("Hiba a lekérés során:", error);
         }
