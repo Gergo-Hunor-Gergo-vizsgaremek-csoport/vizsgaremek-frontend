@@ -1,4 +1,4 @@
-import {useNavigate, useParams} from "react-router";
+import {useLocation, useNavigate, useParams} from "react-router";
 import {useEffect, useState} from "react";
 import type {TypeReadDto} from "../dtos/TypeReadDto.ts";
 import {Container} from "inversify";
@@ -16,12 +16,14 @@ export function TypePage()
     const [item,setItem] = useState<TypeReadDto>();
     const [quantity,setQuantity] = useState(1);
     const navigate = useNavigate();
+    const location = useLocation();
 
 
     const services: Container = useContainer();
     const typeService: TypeService = services.get(TypeService);
     const rendelesService: RendelesService = services.get(RendelesService);
     const {user} = useLogin();
+
 
     useEffect(() => {
         Load();
@@ -45,7 +47,7 @@ export function TypePage()
     async function Order()
     {
         if (!user || !user.id){
-            navigate("/login");
+            navigate("/login",{state:{from:location}});
             return;
         }
         if (!item)
