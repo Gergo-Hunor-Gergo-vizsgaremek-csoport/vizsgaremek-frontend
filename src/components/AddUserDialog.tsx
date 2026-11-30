@@ -1,5 +1,5 @@
 import styles from "./AddUserDialog.module.scss";
-import {useEffect, useRef, useState} from "react";
+import {useRef, useState} from "react";
 import {useContainer} from "../services/ServiceContext.tsx";
 import type {UserWriteDto} from "../dtos/UserWriteDto.ts";
 import {UserService} from "../services/UserService.ts";
