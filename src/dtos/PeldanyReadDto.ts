@@ -3,6 +3,7 @@ export interface PeldanyReadDto {
     typeId: string;
     parentId: string;
     felelosId: string;
+    locationId: string;
     description: string;
     addDate: Date;
     manufacturingDate?: Date;

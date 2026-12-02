@@ -3,7 +3,7 @@ export interface PeldanyWriteDto {
     parentId?: string;
     felelosId: string;
     description?: string;
-    locatinon: string;
+    locationId: string;
     addDate: Date;
     manufacturingDate?: Date;
     isHibas: boolean;

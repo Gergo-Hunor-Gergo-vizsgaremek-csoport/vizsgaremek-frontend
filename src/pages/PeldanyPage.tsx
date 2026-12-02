@@ -23,7 +23,10 @@ export function PeldanyPage()
 
     async function Load() {
         console.log("Kapott paraméter az URL-ből:", peldanyTypeId);
-        if (!peldanyTypeId) return;
+        if (!peldanyTypeId)
+        {
+            return;
+        }
 
         try {
             let result = await peldanyService.getByTypeId(peldanyTypeId, limit, limit * (pageNumber - 1));
@@ -63,7 +66,7 @@ export function PeldanyPage()
             <div className={styles.buttonDiv}>
                 <button className={styles.addPeldanyButton} onClick={() => setIsOpen(true)}>Példány hozzáadása</button>
             </div>
-            <AddPeldanyDialog isOpen={isOpen} setIsOpen={setIsOpen}></AddPeldanyDialog>
+            <AddPeldanyDialog isOpen={isOpen} setIsOpen={setIsOpen} typeId={peldanyTypeId}></AddPeldanyDialog>
         </>
     )
 }

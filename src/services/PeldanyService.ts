@@ -44,16 +44,6 @@ export class PeldanyService {
         return this.api.get<number>(`/Peldany/${id}/children/count`);
     }
 
-
-    /*async search(
-        q?: string,
-        limit?: number,
-        offset?: number
-    ): Promise<PeldanyReadDto[]> {
-
-        return this.api.get<PeldanyReadDto[]>(`/Peldany?q=${q}&limit=${limit}&offset=${offset}`);
-    }*/
-
     /*async update(
         id: string,
         peldany: PeldanyUpdateDto
@@ -61,8 +51,11 @@ export class PeldanyService {
         return this.api.put<PeldanyReadDto>(`/Peldany/${id}`, peldany);
     }*/
 
-    async create(peldany: PeldanyWriteDto): Promise<PeldanyReadDto> {
-        return this.api.post<PeldanyReadDto>(`/Peldany`, peldany);
+    async post(
+        dto: PeldanyWriteDto
+    ): Promise<unknown>
+    {
+        return this.api.post<unknown>(`/Peldany`,dto);
     }
 
     async delete(
