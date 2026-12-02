@@ -2,56 +2,90 @@
 
 .root
 {
-    margin: auto;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  background: index.$surface;
+
+  .main{
     width: max(50vw,300px);
     display: flex;
     flex-direction: column;
+    border-radius: 40px;
+    background-color: index.$elevated;
+    padding: 2vh;
 
-  h1
-  {
-    margin-bottom: 2vw;
-    text-align: center;
-    color: index.$text;
-  }
-
-  .loginButton
-  {
-    width: 15vw;
-    height: 5vw;
-    align-self: center;
-    background-color: index.$surface;
-    color: index.$text;
-    border-radius: 10px;
-    border: 2px solid index.$border;
-  }
-
-  .loginInput
-  {
-    margin-bottom: 3vh;
-    text-align: center;
-    height: max(3vw);
-    width: max(20vw,200px);
-    align-self: center;
-
-    border-radius: 10px;
-    border: 2px solid index.$border;
-
-    background-color: index.$surface;
-    color: index.$text;
-
-    &:focus-visible {
-      outline: 2px solid index.$accent;
-    }
-    &::placeholder
+    h1, h2, a
     {
-      color: index.$faint;
+      margin-bottom: 2vh;
+      text-align: center;
     }
 
-  }
+    h1
+    {
+      color: index.$text;
+    }
 
-  .errorP
-  {
-    color: index.$danger;
-    text-align: center;
+    h2
+    {
+     color: index.$muted
+    }
+
+    a
+    {
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .loginButton
+    {
+      width: 15vw;
+      height: 5vw;
+      align-self: center;
+      background-color: index.$surface;
+      color: index.$text;
+      border-radius: 10px;
+      border: 2px solid index.$border;
+      cursor: pointer;
+
+      &:hover
+      {
+        background-color: index.$accent-hover;
+        color: index.$on-accent;
+      }
+    }
+
+    .loginInput
+    {
+      margin-bottom: 3vh;
+      text-align: center;
+      height: max(3vw);
+      width: max(20vw,200px);
+      align-self: center;
+
+      border-radius: 10px;
+      border: 2px solid index.$border;
+
+      background-color: index.$surface;
+      color: index.$text;
+
+      &:focus-visible {
+        outline: 2px solid index.$accent;
+      }
+      &::placeholder
+      {
+        color: index.$faint;
+      }
+
+    }
+
+    .errorP
+    {
+      color: index.$danger;
+      text-align: center;
+    }
   }
 }

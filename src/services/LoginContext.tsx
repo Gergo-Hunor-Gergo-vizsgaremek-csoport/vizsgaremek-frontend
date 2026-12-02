@@ -7,41 +7,40 @@ import {UserService} from "./UserService.ts";
 interface LoginProps {
     user?: UserReadDto;
     setUser: (user: UserReadDto) => void;
-    isLoggedIn: boolean;
-    setIsLoggedIn: (isLoggedIn: boolean) => void;
+    isLoading: boolean;
 }
 
 const LoginContext = createContext({});
 
-export function LoginProvider({ children}: {children: ReactNode }) {
+export const LoginProvider= ({ children}: {children: ReactNode }) => {
 
     const services: Container = useContainer();
     const userservice: UserService = services.get(UserService);
     const [user,setUser] = useState<UserReadDto | null>(null);
-    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+    const [isLoading, setIsloading] = useState(true);
 
     async function Load()
     {
         try
         {
             setUser(await userservice.getUserFromCookie());
-            setIsLoggedIn(true);
         }
         catch(err)
         {
             setUser(null);
-            setIsLoggedIn(false);
         }
+        setIsloading(false);
         console.log(user);
     }
 
     useEffect(() => {
         Load();
+        console.log(user);
     }, []);
 
 
     return (
-        <LoginContext.Provider value={{user,setUser,isLoggedIn, setIsLoggedIn}}>
+        <LoginContext.Provider value={{user,setUser,isLoading}}>
             {children}
         </LoginContext.Provider>
     )
