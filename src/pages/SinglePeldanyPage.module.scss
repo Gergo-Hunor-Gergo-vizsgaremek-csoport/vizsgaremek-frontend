@@ -5,6 +5,20 @@
   margin: 2vh auto;
   display: inline-block;
 
+  .topNavigation{
+    position:sticky;
+    padding: 0.5vh;
+    width: 100%;
+    border-bottom: 32rem;
+    background: #2e3440;
+    border-color: #2e3440;
+    border-radius: 3px;
+  }
+
+  h1{
+
+  }
+
   .mainDiv
   {
     position: absolute;
@@ -52,6 +66,7 @@
     {
       position: absolute;
       margin-top: 40vh;
+      color: grey;
       margin-right: 40vw;
       p{
         width: 60vw;

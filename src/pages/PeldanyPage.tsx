@@ -1,11 +1,13 @@
 import {useEffect, useState} from "react";
 import {Container} from "inversify";
 import {useContainer} from "../services/ServiceContext.tsx";
+import styles from "./PeldanyPage.module.scss";
 import {PeldanyService} from "../services/PeldanyService.ts";
 import type {PeldanyReadDto} from "../dtos/PeldanyReadDto.ts";
 import {useParams, useNavigate} from "react-router";
 import {NavBar} from "../components/NavBar.tsx";
 import {DataGrid} from "../components/DataGrid.tsx";
+import {AddPeldanyDialog} from "../components/AddPeldanyDialog.tsx";
 
 export function PeldanyPage()
 {
@@ -13,34 +15,38 @@ export function PeldanyPage()
     const {peldanyTypeId} = useParams();
     const peldanyService = services.get(PeldanyService);
     const [data, setData] = useState<PeldanyReadDto[] | null>();
-    //const [searchquery, setSearchquery] = useState("");
     const navigate = useNavigate();
     const [pageNumber, setPageNumber] = useState(1);
     const [maxPage, setMaxPage] =useState(1);
+    const [isOpen, setIsOpen] = useState(false);
     const limit:number = 24;
 
-    useEffect(() => {
-        console.log("Fut a cuccos!");
-        load();
-    }, [pageNumber]);
-
-    async function load() {
+    async function Load() {
         console.log("Kapott paraméter az URL-ből:", peldanyTypeId);
-        if (!peldanyTypeId) return;
+        if (!peldanyTypeId)
+        {
+            return;
+        }
 
         try {
             let result = await peldanyService.getByTypeId(peldanyTypeId, limit, limit * (pageNumber - 1));
             console.log("API válasz:", result);
             setData(result);
+
             let allPeldany = await peldanyService.peldanyCounter(peldanyTypeId);
             setMaxPage(Math.ceil(allPeldany / limit));
-            console.log(`Az összes oldal száma: ${maxPage}`);
-            console.log(`Adatok mennyisége: ${result.length}`);
-            console.log(`Tényleg az össz mennyiség: ${allPeldany}`);
         } catch (error) {
             console.error("Hiba a lekérés során:", error);
         }
     }
+
+    useEffect(() => {
+        console.log("Fut a cuccos!");
+        if (!isOpen)
+        {
+            Load();
+        }
+    }, [pageNumber, isOpen]);
 
     function ClickedOnSingle(id:string)
     {
@@ -57,6 +63,10 @@ export function PeldanyPage()
                     :
                     <p>Betöltés...</p>
             }
+            <div className={styles.buttonDiv}>
+                <button className={styles.addPeldanyButton} onClick={() => setIsOpen(true)}>Példány hozzáadása</button>
+            </div>
+            <AddPeldanyDialog isOpen={isOpen} setIsOpen={setIsOpen} typeId={peldanyTypeId}></AddPeldanyDialog>
         </>
     )
 }

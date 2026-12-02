@@ -3,28 +3,37 @@ import {useContainer} from "../services/ServiceContext.tsx";
 import {useParams} from "react-router";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
-//import {NavBar} from "../components/NavBar.tsx";
+import {useLocation} from "react-router";
 import type {TypeReadDto} from "../dtos/TypeReadDto.ts";
 import type {PeldanyReadDto} from "../dtos/PeldanyReadDto.ts";
 import {PeldanyService} from "../services/PeldanyService.ts";
 import {TypeService} from "../services/TypeService.ts";
 import styles from "./SinglePeldanyPage.module.scss";
+import {DataGrid} from "../components/DataGrid.tsx";
 
 export function SinglePeldanyPage()
 {
     const services: Container = useContainer();
+    const peldanyService: PeldanyService = services.get(PeldanyService);
+    const typeService: TypeService = services.get(TypeService);
     const {peldanyId} = useParams();
     const navigate = useNavigate();
     const [peldany,setPeldany] = useState<PeldanyReadDto>();
     const [peldanyType, setType] = useState<TypeReadDto>();
     const [peldanyList, setPeldanyList] = useState<PeldanyReadDto[]>([]);
-    const peldanyService: PeldanyService = services.get(PeldanyService);
-    const typeService: TypeService = services.get(TypeService);
+    const [pageChildren, setPageChildren] = useState<PeldanyReadDto[]>([]);
+    const [children, setChildren] = useState<PeldanyReadDto[]>([]);
+    const [pageNumber, setPageNumber] = useState(1);
+    const [maxPage, setMaxPage] =useState(1);
+    const [clickedChild, setClickedChild] = useState(false);
+    const childLimit:number = 10;
+    const location = useLocation();
+    const siblingList: PeldanyReadDto[] = location.state?.siblingList || [];
 
     useEffect(() => {
         console.log("Alagút az éjszaka, fut a vonat!");
         Load();
-    }, [useParams()]);
+    }, [peldanyId, pageNumber]);
 
 
     async function Load()
@@ -40,22 +49,23 @@ export function SinglePeldanyPage()
         if (result)
         {
             setPeldany(result);
-            console.log(peldany);
 
             let type = await typeService.get(result.typeId);
             setType(type);
 
             let count = await peldanyService.peldanyCounter(result.typeId);
-            console.log(`Íme a counter eredménye: ${count}`);
 
             let list = await peldanyService.getByTypeId(result.typeId,count,0);
             setPeldanyList(list);
-            console.log(`Példány lista tartalmának száma: ${peldanyList.length}`);
-            console.log(`Tartalom: ${list}`);
-            console.log(`Mutatott példány helye a listában? ${list.map(x=>x.id).indexOf(result.id)}`);
-            console.log(`Mutatott példány helye a listában? ${list.indexOf(result)}`);
-            console.log(`Ugrani akarok ide: ${list.map(x=>x.id).indexOf(result.id) + 1}`);
 
+            let childrenCount = await peldanyService.childrenCounter(result.id);
+            setMaxPage(Math.ceil(childrenCount / childLimit));
+
+            let childList = await peldanyService.getChildren(result.id, childLimit, childLimit * (pageNumber - 1));
+            setPageChildren(childList);
+
+            let allChildrenList = await peldanyService.getChildren(result.id, childrenCount,0);
+            setChildren(allChildrenList);
         }
     }
 
@@ -64,9 +74,7 @@ export function SinglePeldanyPage()
         if(peldany)
         {
             let place = peldanyList.map(x => x.id).indexOf(peldany.id);
-            console.log(`Ez az aktuális oldal id-je: ${place}`);
             navigate(`/single/${peldanyList[place + 1].id}`, {replace: true});
-            console.log(`Ez ide mutat: ${peldanyList[place + 1].id}`);
         }
     }
 
@@ -75,9 +83,54 @@ export function SinglePeldanyPage()
         if(peldany)
         {
             let place = peldanyList.map(x => x.id).indexOf(peldany.id);
-            console.log(`Ez az aktuális oldal id-je: ${place}`);
             navigate(`/single/${peldanyList[place - 1].id}`, {replace: true});
-            console.log(`Ez ide vissza mutat: ${peldanyList[place + 1].id}`);
+        }
+    }
+
+    function ChildPageTurner() {
+        if (peldany && siblingList.length > 0) {
+            const place = siblingList.findIndex(x => x.id === peldany.id);
+            if (place !== -1 && place + 1 < siblingList.length) {
+                navigate(`/single/${siblingList[place + 1].id}`, {
+                    replace: true,
+                    state: { siblingList, parentId: location.state?.parentId }
+                });
+            }
+        }
+    }
+
+    function ChildPageBackTurner()
+    {
+        if (peldany && siblingList.length > 0) {
+            const place = siblingList.findIndex(x => x.id === peldany.id);
+            if (place !== -1 && place - 1 < siblingList.length) {
+                navigate(`/single/${siblingList[place - 1].id}`, {
+                    replace: true,
+                    state: { siblingList, parentId: location.state?.parentId }
+                });
+            }
+        }
+    }
+
+    function ShowParentPeldany()
+    {
+        if(peldany)
+        {
+            navigate(`/single/${peldany.parentId}`, {replace: true});
+        }
+    }
+
+    function NavigetToChild(id:string)
+    {
+        if(peldany)
+        {
+            navigate(`/single/${id}`, {replace: true,
+                state: {
+                    siblingList: children,
+                    parentId: peldany?.id
+                }
+            });
+            setClickedChild(true);
         }
     }
 
@@ -88,8 +141,24 @@ export function SinglePeldanyPage()
 
     return(
         <div className={styles.root}>
-            <button onClick={PageTurner}>Következő</button>
-            <button onClick={PageBackTurner}>Vissza</button>
+            {!clickedChild &&(
+                <div className={styles.topNavigation}>
+                    <button onClick={PageBackTurner}>&laquo;</button>
+                    <button onClick={PageTurner}>&raquo;</button>
+                </div>
+            )}
+            {clickedChild &&(
+                <div className={styles.topNavigation}>
+                    <button onClick={ChildPageBackTurner}>&laquo;</button>
+                    <button onClick={ChildPageTurner}>&raquo;</button>
+                </div>
+            )}
+            {peldany.parentId != null && (
+                <div>
+                    <button onClick={ShowParentPeldany}>Parent megtekintése</button>
+                    <p>Ez a példány egy kollekció része!</p>
+                </div>
+            )}
             <h1>{peldanyType.name}</h1>
             <div className={styles.mainDiv}>
                 <img alt="image" src={peldanyType.icon ?? "https://placehold.co/150"}/>
@@ -118,6 +187,12 @@ export function SinglePeldanyPage()
                     </tr>
                     </tbody>
                 </table>
+                {children !== null &&(
+                    (children)?
+                        <DataGrid caption={"Kollekció"} data={pageChildren} clickEvent={NavigetToChild} pageNumber={pageNumber} maxPageNumber={maxPage} setPageNumber={setPageNumber} showColums={[true,false,true, true, false, false, false, false, false, false, false, false, false, false]}/>
+                        :
+                        <p>Betöltés...</p>
+                )}
                 <div className={styles.descText}>
                     <p>{peldany.description}</p>
                 </div>

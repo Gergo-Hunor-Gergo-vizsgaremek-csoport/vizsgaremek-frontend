@@ -1,6 +1,9 @@
 export interface PeldanyReadDto {
     id: string;
     typeId: string;
+    parentId: string;
+    felelosId: string;
+    locationId: string;
     description: string;
     addDate: Date;
     manufacturingDate?: Date;
@@ -8,5 +11,6 @@ export interface PeldanyReadDto {
     isHibas: boolean;
     isSelejt: boolean;
     isSelejtSugg: boolean;
-    selectedDate: Date;
+    children: PeldanyReadDto[];
+    selejtDate: Date;
 }
