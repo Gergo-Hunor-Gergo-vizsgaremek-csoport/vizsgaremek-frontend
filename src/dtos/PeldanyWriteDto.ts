@@ -6,8 +6,8 @@ export interface PeldanyWriteDto {
     locationId: string;
     addDate: Date;
     manufacturingDate?: Date;
-    isHibas: boolean;
-    isSelejt: boolean;
+    isHibas?: boolean;
+    isSelejt?: boolean;
     isSelejtSugg?: boolean;
     selejtDate?: Date;
 }

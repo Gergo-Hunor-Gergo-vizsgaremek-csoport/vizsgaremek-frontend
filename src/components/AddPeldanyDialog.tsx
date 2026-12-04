@@ -25,9 +25,10 @@ function formatDateForInput(date: Date): string {
 export function AddPeldanyDialog({isOpen,setIsOpen, typeId}: AddPeldanyDialogProps) {
     const services = useContainer();
     const peldanyservice = services.get(PeldanyService);
-    const [parentId, setParentId] = useState<string>("");
+
+    const [parentId, setParentId] = useState<string | undefined>("");
     const [felelosId, setFelelosId] = useState<string>("");
-    const [description, setDescription] = useState<string>("");
+    const [description, setDescription] = useState<string | undefined>("");
     const [location, setLocation] = useState<string>("");
     const addDate = new Date();
     const [manufacturingDate, setManufacturingDate]= useState<Date>(new Date());
@@ -36,9 +37,16 @@ export function AddPeldanyDialog({isOpen,setIsOpen, typeId}: AddPeldanyDialogPro
     const [suggIsSelejt, setSuggIsSelejt] = useState<boolean>(false);
     const [selejtDate, setSelejtDate]= useState<Date>(new Date());
 
+    function Checked()
+    {
+        let approved:boolean = true;
+
+        return approved;
+    }
+
     async function AddPeldany()
     {
-        if(typeId)
+        if(typeId && Checked())
         {
             let dto: PeldanyWriteDto = {
                 typeId: typeId,

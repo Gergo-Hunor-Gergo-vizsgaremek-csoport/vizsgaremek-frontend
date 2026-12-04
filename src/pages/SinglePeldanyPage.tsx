@@ -145,15 +145,15 @@ export function SinglePeldanyPage()
             {!clickedChild ? (
                 <header className={styles.topNavigation}>
                     <div className={styles.navButtons}>
-                        <button onClick={PageBackTurner} title="Előző példány">&laquo;</button>
-                        <button onClick={PageTurner} title="Következő példány">&raquo;</button>
+                        <button onClick={PageBackTurner} title="Előző példány">&laquo; Előző</button>
+                        <button onClick={PageTurner} title="Következő példány">Következő &raquo;</button>
                     </div>
                 </header>
             ) : (
                 <header className={styles.topNavigation}>
                     <div className={styles.navButtons}>
-                        <button onClick={ChildPageBackTurner} title="Előző elem a kollekcióban">&laquo;</button>
-                        <button onClick={ChildPageTurner} title="Következő elem a kollekcióban">&raquo;</button>
+                        <button onClick={ChildPageBackTurner} title="Előző elem a kollekcióban">&laquo; Előző</button>
+                        <button onClick={ChildPageTurner} title="Következő elem a kollekcióban">Következő &raquo;</button>
                     </div>
                 </header>
             )}
