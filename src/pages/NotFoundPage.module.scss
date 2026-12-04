@@ -1,0 +1,29 @@
+@use "../themes/index";
+
+.root
+{
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  font-size: xxx-large;
+
+  .main
+  {
+    display: flex;
+    flex-direction: column;
+    flex: 1;    //kitölti a maradék helyet
+    align-items: center;
+    justify-content: center;
+
+
+    .message{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+
+}
