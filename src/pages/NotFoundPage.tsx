@@ -10,7 +10,7 @@ export function NotFoundPage()
                     <div className={styles.border}>
                         <div className={styles.message}>
                             <h1>404</h1>
-                            <h2>A keresett oldal nem találhaató!</h2>
+                            <h2>A keresett oldal nem található!</h2>
                         </div>
                     </div>
                 </div>
