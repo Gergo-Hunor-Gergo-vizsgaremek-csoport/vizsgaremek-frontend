@@ -15,6 +15,7 @@ import {RendelesPage} from "./pages/RendelesPage.tsx";
 import {LoginPage} from "./pages/LoginPage.tsx";
 import {MyRendelesekPage} from "./pages/MyRendelesekPage.tsx";
 import {MyKolcsonzesekPage} from "./pages/MyKolcsonzesekPage.tsx";
+import {NotFoundPage} from "./pages/NotFoundPage.tsx";
 
 function App() {
         //Only login should be available for not logged in users
@@ -37,6 +38,7 @@ function App() {
                 <Route path="/log" element={<LogPage/>}/>
                 <Route path="/product" element={<AdminProductPage/>}/>
                 <Route path="/product/:productId" element={<AdminProductEditPage />} />
+                <Route path="/*" element={<NotFoundPage/>}/>
         </Route>
       </Routes>
   )
