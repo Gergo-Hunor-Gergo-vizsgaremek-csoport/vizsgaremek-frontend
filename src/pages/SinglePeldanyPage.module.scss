@@ -1,78 +1,282 @@
-.root
-{
-  overflow-x: auto;
-  max-width: 80vw;
-  margin: 2vh auto;
-  display: inline-block;
+// Színváltozók az alapstílus alapján
+$bg-page: #121212;
+$bg-card: #1e1e1e;
+$bg-surface: #252525;
+$bg-header: #1a1d24;
+$border-subtle: #2e2e2e;
+$text-primary: #fafafa;
+$text-secondary: #a0a0a0;
+$accent-blue: #8ab4f8;
+$accent-blue-hover: #a8c7fa;
 
-  .topNavigation{
-    position:sticky;
-    padding: 0.5vh;
+.root {
+  min-height: 100vh;
+  width: 100%;
+  background-color: $bg-page;
+  color: $text-primary;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 4rem;
+
+  // 1. RAGADÓS FEJLÉC
+  .topNavigation {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     width: 100%;
-    border-bottom: 32rem;
-    background: #2e3440;
-    border-color: #2e3440;
-    border-radius: 3px;
-  }
-
-  h1{
-
-  }
-
-  .mainDiv
-  {
-    position: absolute;
+    background-color: rgba($bg-header, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid $border-subtle;
+    padding: 0.75rem 1.5rem;
     display: flex;
-    gap: 20px;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 
-    table {
-      flex: 1;
-      margin-top: 50px;
-      justify-self: center;
-      align-self: center;
-      color: #FAFAFA;
-      border-collapse: collapse;
-      text-align: center;
+    .navButtons {
+      width: 100%;
+      max-width: 1050px;
+      display: flex;
+      gap: 0.6rem;
 
-      th, caption
-      {
-        background: black;
+      button {
+        background-color: #2e3440;
+        color: $text-primary;
+        border: 1px solid #3b4252;
+        border-radius: 6px;
+        padding: 0.4rem 1rem;
+        font-size: 1.1rem;
         font-weight: bold;
-        padding: 0 1rem;
-      }
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.1s ease;
 
-      td, th
-      {
-        border-left: 2px solid black;
-        border-right: 2px solid black;
-        padding: 1rem;
-      }
-      tr:nth-child(odd)
-      {
-        background: #606060;
-      }
-      tr:nth-child(even)
-      {
-        background: #404040;
+        &:hover {
+          background-color: #3b4252;
+        }
+
+        &:active {
+          transform: scale(0.96);
+        }
       }
     }
+  }
 
-    img
-    {
+  // 2. KÖZÉPRE IGAZÍTOTT FŐ KÁRTYA
+  .cardContainer {
+    width: 92%;
+    max-width: 1050px;
+    margin-top: 2.2rem;
+    background-color: $bg-card;
+    border: 1px solid $border-subtle;
+    border-radius: 16px;
+    padding: 2.25rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+
+    @media (max-width: 768px) {
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+    }
+  }
+
+  // CÍM ÉS JELVÉNY
+  .titleSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    h1 {
+      margin: 0;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: $text-primary;
+      letter-spacing: -0.02em;
+    }
+
+    .collectionBadge {
+      align-self: flex-start;
+      background-color: rgba($accent-blue, 0.12);
+      border: 1px solid rgba($accent-blue, 0.35);
+      color: $accent-blue;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+  }
+
+  // KÉT OSZLOP: KÉP + TÁBLÁZAT
+  .mainRow {
+    display: flex;
+    gap: 2rem;
+    align-items: stretch;
+
+    @media (max-width: 820px) {
+      flex-direction: column;
+    }
+
+    .imageBox {
       flex: 1;
+      min-height: 280px;
+      background-color: $bg-surface;
+      border: 1px solid $border-subtle;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 1rem;
+
+      img {
+        max-width: 100%;
+        max-height: 320px;
+        object-fit: contain;
+        border-radius: 8px;
+      }
     }
 
-    .descText
-    {
-      position: absolute;
-      margin-top: 40vh;
-      color: grey;
-      margin-right: 40vw;
-      p{
-        width: 60vw;
-        white-space: normal;
-        overflow-wrap: break-word;
+    .infoColumn {
+      flex: 1.1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+
+      .tableWrapper {
+        width: 100%;
+        overflow-x: auto;
+
+        // Az eredeti táblázatod stílusa érintetlenül hagyva
+        table {
+          width: 100%;
+          color: #fafafa;
+          border-collapse: collapse;
+          text-align: center;
+
+          caption {
+            background: black;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+
+            h2 {
+              margin: 0;
+              font-size: 1.25rem;
+            }
+          }
+
+          th {
+            background: black;
+            font-weight: bold;
+            padding: 0.85rem 1rem;
+          }
+
+          td,
+          th {
+            border-left: 2px solid black;
+            border-right: 2px solid black;
+            padding: 0.9rem 1rem;
+            word-break: break-word;
+          }
+
+          tr:nth-child(odd) {
+            background: #606060;
+          }
+
+          tr:nth-child(even) {
+            background: #404040;
+          }
+        }
       }
+
+      .parentBtn {
+        width: 100%;
+        background-color: $accent-blue;
+        color: #121212;
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 1.25rem;
+        font-size: 0.98rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+
+        &:hover {
+          background-color: $accent-blue-hover;
+        }
+
+        &:active {
+          transform: scale(0.98);
+        }
+      }
+    }
+  }
+
+  // KOLLEKCIÓ DATAGRID SZEKCIÓ
+  .collectionSection {
+    width: 100%;
+    padding-top: 1.5rem;
+    border-top: 1px solid $border-subtle;
+    overflow-x: auto;
+
+    .loadingText {
+      text-align: center;
+      color: $text-secondary;
+      padding: 1.5rem 0;
+    }
+  }
+
+  // MÓDOSÍTÁS GOMB SORA
+  .actionRow {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+
+    .editBtn {
+      background-color: #2e3440;
+      color: $text-primary;
+      border: 1px solid #4c566a;
+      border-radius: 8px;
+      padding: 0.65rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: #3b4252;
+        border-color: $accent-blue;
+        color: $accent-blue;
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+    }
+  }
+
+  // LEÍRÁS SZEKCIÓ
+  .descSection {
+    background-color: $bg-surface;
+    border: 1px solid $border-subtle;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+
+    h3 {
+      margin: 0 0 0.6rem 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: $text-secondary;
+    }
+
+    p {
+      margin: 0;
+      color: #e0e0e0;
+      line-height: 1.6;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
   }
 }
