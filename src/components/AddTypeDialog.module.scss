@@ -4,9 +4,8 @@
   width: min(50vw,500px);
   min-width: 300px;
   box-sizing: border-box;
-  height: 50vh;
   display: flex;
-  top:0;
+  top: 5vh;
   left: 50vw;
   translate: -50%;
   flex-direction: column;
@@ -19,6 +18,7 @@
 
   h1{
     text-align: center;
+    margin: 2vh 0;
   }
 
   .addTypeDiv
@@ -37,6 +37,7 @@
       text-align: center;
       box-sizing: border-box;
       max-width: 50vw;
+      width: 100%;
 
 
       &:focus-visible
@@ -49,8 +50,24 @@
       }
     }
 
+    input[type="file"]{
+      &::file-selector-button{
+        background-color: index.$accent;
+        border: none;
+      }
+    }
+
+    .previewImg{
+      display: block;
+      max-width: 20vw;
+      height: auto;
+
+      margin-left: auto;
+      margin-right: auto;
+    }
+
     .submitButton{
-      margin: auto;
+      margin: 2vh auto;
       font-size: 20px;
       padding: 1vh 1vw;
       border: none;
@@ -58,6 +75,10 @@
       display: flex;
       background-color: index.$success;
       color: index.$text;
+
+      .errorP{
+        color: index.$danger;
+      }
 
       &:hover{
         filter: brightness(70%);

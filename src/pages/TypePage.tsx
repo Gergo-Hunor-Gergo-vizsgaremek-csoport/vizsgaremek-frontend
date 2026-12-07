@@ -100,7 +100,7 @@ export function TypePage()
         <div className={styles.root}>
         <div className={styles.productContainer}>
             <div className={styles.imageWrapper}>
-                <img className={styles.imagePlaceholder} src={"http://localhost:5193/Image/156d260f-37b3-4c13-84aa-9d0140c4a62f"} style={{maxWidth:"100%",height:"100%"}} alt={"kép helye"} />
+                <img className={styles.imagePlaceholder}  src={`http://localhost:5193/Image/${item.icon}`} style={{maxWidth:"100%",height:"auto"}} alt={"kép helye"} />
             </div>
 
             <div className={styles.productDetails}>
