@@ -82,4 +82,21 @@ export class ApiService {
       throw new Error(`Request failed: ${response.status}`);
     }
   }
+
+  async postImg(file: File): Promise<string | null> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await fetch(`${this.baseUrl}/Image`, {
+      method: "POST",
+      headers: {
+        ContentType: "multipart/form-data",
+      },
+      body: formData,
+      credentials: "include"
+    });
+    console.log(response);
+    const location = response.headers.get("location");
+    console.log(location);
+    return location;
+  }
 }

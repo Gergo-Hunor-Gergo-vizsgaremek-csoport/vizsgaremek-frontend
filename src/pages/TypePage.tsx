@@ -22,6 +22,8 @@ export function TypePage()
     const services: Container = useContainer();
     const typeService: TypeService = services.get(TypeService);
     const rendelesService: RendelesService = services.get(RendelesService);
+
+    //const [imageSrc, setImageSrc] = useState(null);
     const {user} = useLogin();
 
 
@@ -31,17 +33,14 @@ export function TypePage()
 
     async function Load()
     {
-        if (!typeId)
-        {
-            return;
-        }
+        if (!typeId) return;
 
         let result = await typeService.get(typeId);
 
-        if (result)
-        {
-            setItem(result);
-        }
+        if (!result) return;
+
+        setItem(result);
+
     }
 
     async function Order()
@@ -101,7 +100,7 @@ export function TypePage()
         <div className={styles.root}>
         <div className={styles.productContainer}>
             <div className={styles.imageWrapper}>
-                <img className={styles.imagePlaceholder} alt={"kép helye"} />
+                <img className={styles.imagePlaceholder}  src={`http://localhost:5193/Image/${item.icon}`} style={{maxWidth:"100%",height:"auto"}} alt={"kép helye"} />
             </div>
 
             <div className={styles.productDetails}>
