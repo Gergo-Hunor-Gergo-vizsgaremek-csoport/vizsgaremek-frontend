@@ -26,16 +26,17 @@ export function AddPeldanyDialog({isOpen,setIsOpen, typeId}: AddPeldanyDialogPro
     const services = useContainer();
     const peldanyservice = services.get(PeldanyService);
 
-    const [parentId, setParentId] = useState<string | undefined>("");
+    const [serialNumber, setSerialNumber] = useState<string>("");
+    const [parentId, setParentId] = useState<string>("");
     const [felelosId, setFelelosId] = useState<string>("");
-    const [description, setDescription] = useState<string | undefined>("");
+    const [description, setDescription] = useState<string>("");
     const [location, setLocation] = useState<string>("");
     const addDate = new Date();
     const [manufacturingDate, setManufacturingDate]= useState<Date>(new Date());
     const [isHibas, setIsHibas] = useState<boolean>(false);
     const [isSelejt, setIsSelejt] = useState<boolean>(false);
     const [suggIsSelejt, setSuggIsSelejt] = useState<boolean>(false);
-    const [selejtDate, setSelejtDate]= useState<Date>(new Date());
+    const [selejtedDate, setSelejtedDate]= useState<Date>(new Date());
 
     function Checked()
     {
@@ -53,13 +54,16 @@ export function AddPeldanyDialog({isOpen,setIsOpen, typeId}: AddPeldanyDialogPro
                 parentId: parentId,
                 felelosId: felelosId,
                 description: description,
+                serialNumber: serialNumber,
                 locationId: location,
-                addDate: addDate,
-                manufacturingDate: manufacturingDate,
+                addDate: addDate.toISOString(),
                 isHibas: isHibas,
                 isSelejt: isSelejt,
                 isSelejtSugg: suggIsSelejt,
-                selejtDate: selejtDate
+                ...(parentId.trim() !== "" && { parentId: parentId.trim() }),
+                ...(description.trim() !== "" && { description: description.trim() }),
+                ...(!isNaN(manufacturingDate.getTime()) && {manufacturingDate: `${formatDateForInput(manufacturingDate)}T00:00:00Z`}),
+                ...(isSelejt && !isNaN(selejtedDate.getTime()) && {selejtDate: `${formatDateForInput(selejtedDate)}T00:00:00Z`}),
             }
             await peldanyservice.post(dto);
             setIsOpen(false);
@@ -81,14 +85,12 @@ export function AddPeldanyDialog({isOpen,setIsOpen, typeId}: AddPeldanyDialogPro
         setSuggIsSelejt(e.currentTarget.checked);
     }
 
-    function ConvertToMDate(e:ChangeEvent<HTMLInputElement>)
-    {
-        setManufacturingDate(new Date(`${e}`));
+    function ConvertToMDate(e: ChangeEvent<HTMLInputElement>) {
+        setManufacturingDate(new Date(e.currentTarget.value));
     }
 
-    function ConvertToSelejtDate(e:ChangeEvent<HTMLInputElement>)
-    {
-        setSelejtDate(new Date(`${e}`));
+    function ConvertToSelejtDate(e: ChangeEvent<HTMLInputElement>) {
+        setSelejtedDate(new Date(e.currentTarget.value));
     }
 
     return (
@@ -99,11 +101,12 @@ export function AddPeldanyDialog({isOpen,setIsOpen, typeId}: AddPeldanyDialogPro
                 <input value={felelosId} onChange={e => setFelelosId(e.currentTarget.value)} placeholder={"Felelős azonosító"}/><br/>
                 <input value={description} onChange={e => setDescription(e.currentTarget.value)} placeholder={"Leírás"}/><br/>
                 <input value={location} onChange={e => setLocation(e.currentTarget.value)} placeholder={"Helyszín azonosító"}/><br/>
+                <input value={serialNumber} onChange={e => setSerialNumber(e.currentTarget.value)} placeholder={"Szériaszám"}/><br/>
                 <input type={"date"} value={formatDateForInput(manufacturingDate)} onChange={e => ConvertToMDate(e)} placeholder={"Gyártás dátuma"}/><br/>
                 <label><input type={"checkbox"} onChange={e=> SetHibas(e)} checked={isHibas}/>Hibás termék</label><br/>
                 <label><input type={"checkbox"} onChange={e=> SetSelejtes(e)} checked={isSelejt}/>Selejtezésre szánt termék</label><br/>
                 <label><input type={"checkbox"} onChange={e=> SetSuggSelejtes(e)} checked={suggIsSelejt}/>Selejtezésre javasolt termék</label><br/>
-                <input type={"date"} value={formatDateForInput(selejtDate)} onChange={e => ConvertToSelejtDate(e)} placeholder={"Selejtezés dátuma"}/><br/>
+                <input type={"date"} value={formatDateForInput(selejtedDate)} onChange={e => ConvertToSelejtDate(e)} placeholder={"Selejtezés dátuma"}/><br/>
                 <button onClick={AddPeldany} className={styles.submitButton}>Hozzáadás</button>
             </div>
         </dialog>

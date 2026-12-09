@@ -3,11 +3,12 @@ export interface PeldanyWriteDto {
     parentId?: string;
     felelosId: string;
     description?: string;
+    serialNumber:string;
     locationId: string;
-    addDate: Date;
-    manufacturingDate?: Date;
-    isHibas?: boolean;
-    isSelejt?: boolean;
-    isSelejtSugg?: boolean;
-    selejtDate?: Date;
+    addDate: string;
+    manufacturingDate?: string;
+    isHibas: boolean;
+    isSelejt: boolean;
+    isSelejtSugg: boolean;
+    selejtedDate?: string;
 }
