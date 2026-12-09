@@ -1,46 +1,61 @@
+
 @use "../themes/index";
 
 .root[open] {
-  width: min(50vw,500px);
+  // Képernyő közepére igazítás minden kijelzőméreten
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  z-index: 1000;
+
+  // Rugalmas méretezés, hogy semmi ne lógjon ki a dobozból
+  width: min(90vw, 460px);
   min-width: 300px;
+  height: auto;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 32px;
   box-sizing: border-box;
-  height: 50vh;
-  top: 0;
-  translate: 0 10%;
+
+  // Belső elrendezés és az eredeti téma színei
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  gap: 16px;
   background-color: index.$elevated-2;
   color: index.$text;
   border: none;
   border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 
-  h1{
+  h1 {
+    margin: 0 0 4px 0;
+    font-size: 24px;
     text-align: center;
   }
 
-  .addPeldanyDiv
-  {
+  .addPeldanyDiv {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
-    input{
-      display: block;
-      margin-left: auto;
-      margin-right: auto;
-      margin-bottom: 1vh;
+    // Csak a szöveges és dátum mezőkre vonatkozik (a checkboxokra nem)
+    input:not([type="checkbox"]) {
+      width: 100%;
+      padding: 10px 14px;
       background-color: index.$surface;
       border: none;
       border-radius: 10px;
-      font-size: 26px;
+      font-size: 16px;
       color: index.$text;
-      text-align: center;
+      text-align: left;
       box-sizing: border-box;
-      max-width: 50vw;
 
-
-      &:focus-visible
-      {
-        outline: 2px solid index.$accent
+      &:focus-visible {
+        outline: 2px solid index.$accent;
       }
 
       &::placeholder {
@@ -48,18 +63,64 @@
       }
     }
 
-    .submitButton{
-      margin: auto;
-      font-size: 20px;
-      padding: 1vh 1vw;
+    // Dátummezők és felirataik konténere
+    .dateGroup {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+
+      label {
+        font-size: 14px;
+        color: index.$faint;
+        margin-left: 4px;
+      }
+    }
+
+    // Jelölőnégyzetek csoportja
+    .checkboxGroup {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 4px 0;
+      width: 100%;
+
+      .checkboxRow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        user-select: none;
+
+        input[type="checkbox"] {
+          width: 18px;
+          height: 18px;
+          margin: 0;
+          accent-color: index.$accent;
+          cursor: pointer;
+        }
+      }
+    }
+
+    // Hozzáadás gomb
+    .submitButton {
+      margin: 8px auto 0 auto;
+      font-size: 18px;
+      font-weight: 500;
+      padding: 10px 28px;
       border: none;
       border-radius: 10px;
       display: flex;
+      align-items: center;
+      justify-content: center;
       background-color: index.$success;
       color: index.$text;
+      cursor: pointer;
+      transition: filter 0.2s ease;
 
-      &:hover{
-        filter: brightness(70%);
+      &:hover {
+        filter: brightness(85%);
       }
     }
   }

@@ -139,64 +139,117 @@ export function SinglePeldanyPage()
         return (<></>)
     }
 
-    return(
+    return (
         <div className={styles.root}>
-            {!clickedChild &&(
-                <div className={styles.topNavigation}>
-                    <button onClick={PageBackTurner}>&laquo;</button>
-                    <button onClick={PageTurner}>&raquo;</button>
-                </div>
-            )}
-            {clickedChild &&(
-                <div className={styles.topNavigation}>
-                    <button onClick={ChildPageBackTurner}>&laquo;</button>
-                    <button onClick={ChildPageTurner}>&raquo;</button>
-                </div>
-            )}
-            {peldany.parentId != null && (
-                <div>
-                    <button onClick={ShowParentPeldany}>Parent megtekintése</button>
-                    <p>Ez a példány egy kollekció része!</p>
-                </div>
-            )}
-            <h1>{peldanyType.name}</h1>
-            <div className={styles.mainDiv}>
-                <img alt="image" src={peldanyType.icon ?? "https://placehold.co/150"}/>
-                <table>
-                    <caption><h2>Description</h2></caption>
-                    <thead>
-                    <tr>
-                        <th>Key</th>
-                        <th>Value</th>
-                    </tr>
-                    </thead>
 
-                    <tbody>
-                    <tr>
-                        <th>Type</th>
-                        <td>{peldany.id}</td>
-                    </tr>
+            {!clickedChild ? (
+                <header className={styles.topNavigation}>
+                    <div className={styles.navButtons}>
+                        <button onClick={PageBackTurner} title="Előző példány">&laquo; Előző</button>
+                        <button onClick={PageTurner} title="Következő példány">Következő &raquo;</button>
+                    </div>
+                </header>
+            ) : (
+                <header className={styles.topNavigation}>
+                    <div className={styles.navButtons}>
+                        <button onClick={ChildPageBackTurner} title="Előző elem a kollekcióban">&laquo; Előző</button>
+                        <button onClick={ChildPageTurner} title="Következő elem a kollekcióban">Következő &raquo;</button>
+                    </div>
+                </header>
+            )}
 
-                    <tr>
-                        <th>Serialnumber</th>
-                        {
-                            (peldany.serialNumber === "string")
-                                ? <td>Ismeretlen</td>
-                                : <td>{peldany.serialNumber}</td>
-                        }
-                    </tr>
-                    </tbody>
-                </table>
-                {children !== null &&(
-                    (children)?
-                        <DataGrid caption={"Kollekció"} data={pageChildren} clickEvent={NavigetToChild} pageNumber={pageNumber} maxPageNumber={maxPage} setPageNumber={setPageNumber} showColums={[true,false,true, true, false, false, false, false, false, false, false, false, false, false]}/>
-                        :
-                        <p>Betöltés...</p>
+            <main className={styles.cardContainer}>
+                <div className={styles.titleSection}>
+                    <h1>{peldanyType.name}</h1>
+
+                    {peldany.parentId != null && (
+                        <div className={styles.collectionBadge}>
+                            <span>ℹ️ Ez a példány egy kollekció része!</span>
+                        </div>
+                    )}
+                </div>
+
+                <div className={styles.mainRow}>
+                    <div className={styles.imageBox}>
+                        <img
+                            alt={peldanyType.name || "Termék képe"}
+                            src={peldanyType.icon ?? "https://placehold.co/300x300/242424/888888?text=Nincs+kep"}
+                        />
+                    </div>
+
+                    <div className={styles.infoColumn}>
+                        <div className={styles.tableWrapper}>
+                            <table>
+                                <caption><h2>Description</h2></caption>
+                                <thead>
+                                <tr>
+                                    <th>Key</th>
+                                    <th>Value</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <th>Type</th>
+                                    <td>{peldany.id}</td>
+                                </tr>
+                                <tr>
+                                    <th>Serialnumber</th>
+                                    {peldany.serialNumber === "string" ? (
+                                        <td>Ismeretlen</td>
+                                    ) : (
+                                        <td>{peldany.serialNumber}</td>
+                                    )}
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {peldany.parentId != null && (
+                            <button className={styles.parentBtn} onClick={ShowParentPeldany}>
+                                Parent megtekintése
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {children !== null && (
+                    <section className={styles.collectionSection}>
+                        {children ? (
+                            <DataGrid
+                                caption={"Kollekció"}
+                                data={pageChildren}
+                                clickEvent={NavigetToChild}
+                                pageNumber={pageNumber}
+                                maxPageNumber={maxPage}
+                                setPageNumber={setPageNumber}
+                                showColums={[
+                                    true, false, true, true, false, false, false,
+                                    false, false, false, false, false, false, false
+                                ]}
+                            />
+                        ) : (
+                            <p className={styles.loadingText}>Betöltés...</p>
+                        )}
+                    </section>
                 )}
-                <div className={styles.descText}>
-                    <p>{peldany.description}</p>
+
+                <div className={styles.actionRow}>
+                    <button
+                        type="button"
+                        className={styles.editBtn}
+                        onClick={() => {
+                            //módosítás logika helye
+                        }}
+                    >
+                        Módosítás
+                    </button>
                 </div>
-            </div>
+
+                <section className={styles.descSection}>
+                    <h3>Leírás</h3>
+                    <p>{peldany.description || "Nincs megadott leírás ehhez a példányhoz."}</p>
+                </section>
+            </main>
         </div>
     )
 }
