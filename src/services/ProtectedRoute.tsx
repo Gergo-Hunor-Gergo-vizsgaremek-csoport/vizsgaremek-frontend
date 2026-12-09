@@ -1,4 +1,4 @@
-import {Navigate, Outlet, useLocation, useNavigate} from "react-router";
+import {Navigate, Outlet, useLocation} from "react-router";
 import {useLogin} from "./LoginContext.tsx";
 
 export const ProtectedRoute = () => {

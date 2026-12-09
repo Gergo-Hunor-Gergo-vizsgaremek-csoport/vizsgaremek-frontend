@@ -4,7 +4,6 @@ import type {UserReadDto} from "../dtos/UserReadDto.ts";
 import type {KolcsonzesReadDto} from "../dtos/KolcsonzesReadDto.ts";
 import type {RendelesReadDto} from "../dtos/RendelesReadDto.ts";
 import type {PeldanyReadDto} from "../dtos/PeldanyReadDto.ts";
-import type {TypeWriteDto} from "../dtos/TypeWriteDto.ts";
 import type {UserWriteDto} from "../dtos/UserWriteDto.ts";
 
 @injectable()
