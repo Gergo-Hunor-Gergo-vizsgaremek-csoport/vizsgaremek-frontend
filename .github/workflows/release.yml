@@ -5,15 +5,78 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
 jobs:
-  release:
+  build-backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          path: frontend
-
-      - uses: actions/checkout@v7
-        with:
           ref: refs/tags/${{ github.ref_name }}
           repository: Gergo-Hunor-Gergo-vizsgaremek-csoport/vizsgaremek-backend
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
+
+      - name: Restore backend dependencies
+        run: dotnet restore
+
+      - name: Build backend
+        run: dotnet build --no-restore --configuration Release
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: backend-build
+          path: .
+          retention-days: 1
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+  build-data-generator:
+    needs: build-backend
+    runs-on: ubuntu-latest
+    steps:
+
+  test-backend:
+    needs: build-backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: backend-build
           path: backend
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
+
+      - name: Run backend tests
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+
+      - name: Report Test Results
+        uses: dorny/test-reporter@v1
+        if: always() # Ensures report generates even if tests failed
+        with:
+          name: .NET Test Results
+          path: '**/*.trx'
+          reporter: dotnet-trx
+          use-actions-summary: 'false'  # Prevents merging only into job summary
+
+  test-frontend:
+    needs: [ build-frontend, build-backend ]
+    runs-on: ubuntu-latest
+    steps:
+
+  release:
+    needs: [ test-backend, test-frontend, build-data-generator ]
+    runs-on: ubuntu-latest
+    steps:
+
+  deploy:
+    needs: [ test-backend, test-frontend ]
+    runs-on: ubuntu-latest
+    steps:
