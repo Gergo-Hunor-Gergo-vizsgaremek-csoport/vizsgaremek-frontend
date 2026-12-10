@@ -2,7 +2,7 @@ import {injectable} from "inversify";
 
 @injectable()
 export class ApiService {
-  private baseUrl = "http://localhost:5193";
+  private baseUrl = "http://localhost:5193/api";
 
   async get<T>(endpoint: string): Promise<T> {
     console.log("GET", `${this.baseUrl}${endpoint}`);
