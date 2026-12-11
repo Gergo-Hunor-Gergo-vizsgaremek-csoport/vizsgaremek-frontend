@@ -131,15 +131,18 @@ jobs:
           path: frontend
 
       - name: Pack
-        run: tar -czf backend-${{ github.ref_name }}.tar.gz -C out/backend .
+        run: tar -czf backend-${{ github.ref_name }}.tar.gz -C backend/out/backend .
 
       - name: Pack
-        run: tar -czf myapp-${{ github.ref_name }}.tar.gz -C out .
+        run: tar -czf data-generator-${{ github.ref_name }}.tar.gz -C backend/out/datagen .
+
+      - name: Pack
+        run: tar -czf frontend-${{ github.ref_name }}.tar.gz -C frontend/dist .
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" app.zip dist/*.tar.gz --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" backend-${{ github.ref_name }}.tar.gz data-generator-${{ github.ref_name }}.tar.gz frontend-${{ github.ref_name }}.tar.gz --generate-notes --verify-tag
 
   deploy:
     needs: [ test-backend, test-frontend ]
