@@ -4,6 +4,9 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
+permissions:
+  contents: read
+
 jobs:
   build-backend:
     runs-on: ubuntu-latest
@@ -27,7 +30,7 @@ jobs:
       - name: publish backend
         run: dotnet publish VizsgaremekBackend/VizsgaremekBackend.csproj --no-build -c Release -o ./out/backend
 
-      - name: publish backend
+      - name: publish datagen
         run: dotnet publish VizsgaremekBackend.DataGenerator/VizsgaremekBackend.DataGenerator.csproj --no-build -c Release -o ./out/datagen
 
       - uses: actions/upload-artifact@v7
@@ -58,6 +61,10 @@ jobs:
           retention-days: 1
 
   test-backend:
+    permissions:
+      contents: read
+      actions: read
+      checks: write
     needs: build-backend
     runs-on: ubuntu-latest
     steps:
@@ -117,6 +124,8 @@ jobs:
           retention-days: 30
 
   release:
+    permissions:
+      contents: write
     needs: [ test-backend, test-frontend ]
     runs-on: ubuntu-latest
     steps:
