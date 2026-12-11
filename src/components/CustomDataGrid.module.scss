@@ -1,0 +1,23 @@
+@use "../themes/index";
+
+
+.progressTrack {
+  width: 100%;
+  background-color: index.$muted;
+  height: 5vh;
+  border-radius: 999px;
+  overflow: hidden;
+  padding: min(.5vw, .5vh);
+}
+
+.progressFill {
+  height: 100%;
+  background: index.$accent;
+  border-radius: 999px;
+  margin: auto 0;
+}
+
+
+
+
+

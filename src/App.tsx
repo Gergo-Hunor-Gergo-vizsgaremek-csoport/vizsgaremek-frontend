@@ -13,11 +13,13 @@ import {LoginPage} from "./pages/LoginPage.tsx";
 import {MyRendelesekPage} from "./pages/MyRendelesekPage.tsx";
 import {MyKolcsonzesekPage} from "./pages/MyKolcsonzesekPage.tsx";
 import {NotFoundPage} from "./pages/NotFoundPage.tsx";
+import UserTable from "./components/CustomDataGrid.tsx";
 
 function App() {
         //Only login should be available for not logged in users
   return (
       <Routes>
+          <Route path="/test" element={<UserTable/>}/>
               <Route path="/login" element={<LoginPage/>}/>
 
               {/*Everything wrapped in this requires login*/}
