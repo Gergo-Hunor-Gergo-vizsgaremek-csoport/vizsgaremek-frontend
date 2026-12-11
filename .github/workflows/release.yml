@@ -130,13 +130,13 @@ jobs:
           name: frontend-build
           path: frontend
 
-      - name: Pack
+      - name: Pack backend
         run: tar -czf backend-${{ github.ref_name }}.tar.gz -C backend/out/backend .
 
-      - name: Pack
+      - name: Pack datagen
         run: tar -czf data-generator-${{ github.ref_name }}.tar.gz -C backend/out/datagen .
 
-      - name: Pack
+      - name: Pack frontend
         run: tar -czf frontend-${{ github.ref_name }}.tar.gz -C frontend/dist .
 
       - name: Create GitHub release
@@ -148,3 +148,47 @@ jobs:
     needs: [ test-backend, test-frontend ]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: backend-build
+          path: backend
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: frontend-build
+          path: frontend
+
+      - name: Upload backend over SSH
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "backend/out/backend/*"
+          target: /srv/backend
+          strip_components: 3   # drop the leading "publish/" folder
+          rm: true              # wipe target before copying
+
+      - name: Restart backend
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            sudo systemctl restart backend.service
+            systemctl is-active backend.service
+
+      - name: Upload frontend over SSH
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "frontend/dist/*"
+          target: /srv/www/frontend
+          strip_components: 2   # drop the leading "publish/" folder
+          rm: true              # wipe target before copying
