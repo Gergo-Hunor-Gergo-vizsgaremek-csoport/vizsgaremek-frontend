@@ -142,6 +142,7 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: gh release create "$GITHUB_REF_NAME" backend-${{ github.ref_name }}.tar.gz data-generator-${{ github.ref_name }}.tar.gz frontend-${{ github.ref_name }}.tar.gz --generate-notes --verify-tag
 
   deploy:
@@ -167,7 +168,7 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           source: "backend/out/backend/*"
           target: /srv/backend
-          strip_components: 3   # drop the leading "publish/" folder
+          strip_components: 3   # drop leading dirs
           rm: true              # wipe target before copying
 
       - name: Restart backend
@@ -190,5 +191,5 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           source: "frontend/dist/*"
           target: /srv/www/frontend
-          strip_components: 2   # drop the leading "publish/" folder
+          strip_components: 2   # drop leading dirs
           rm: true              # wipe target before copying
