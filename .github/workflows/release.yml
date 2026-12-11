@@ -1,0 +1,206 @@
+name: release.yml
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.ref_name }}
+          repository: Gergo-Hunor-Gergo-vizsgaremek-csoport/vizsgaremek-backend
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
+
+      - name: Restore backend dependencies
+        run: dotnet restore
+
+      - name: Build backend
+        run: dotnet build --no-restore --configuration Release
+
+      - name: publish backend
+        run: dotnet publish VizsgaremekBackend/VizsgaremekBackend.csproj --no-build -c Release -o ./out/backend
+
+      - name: publish datagen
+        run: dotnet publish VizsgaremekBackend.DataGenerator/VizsgaremekBackend.DataGenerator.csproj --no-build -c Release -o ./out/datagen
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backend-build
+          path: .
+          retention-days: 1
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: build
+        run: npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-build
+          path: .
+          retention-days: 1
+
+  test-backend:
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    needs: build-backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: backend-build
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
+
+      - name: Run backend tests
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+
+      - name: Report Test Results
+        uses: dorny/test-reporter@v3
+        if: always() # Ensures report generates even if tests failed
+        with:
+          name: .NET Test Results
+          path: '**/*.trx'
+          reporter: dotnet-trx
+          use-actions-summary: 'false'  # Prevents merging only into job summary
+
+  test-frontend:
+    needs: [ build-frontend, build-backend ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: backend-build
+          path: backend
+
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+  release:
+    permissions:
+      contents: write
+    needs: [ test-backend, test-frontend ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: backend-build
+          path: backend
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+          path: frontend
+
+      - name: Pack backend
+        run: tar -czf backend-${{ github.ref_name }}.tar.gz -C backend/out/backend .
+
+      - name: Pack datagen
+        run: tar -czf data-generator-${{ github.ref_name }}.tar.gz -C backend/out/datagen .
+
+      - name: Pack frontend
+        run: tar -czf frontend-${{ github.ref_name }}.tar.gz -C frontend/dist .
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" backend-${{ github.ref_name }}.tar.gz data-generator-${{ github.ref_name }}.tar.gz frontend-${{ github.ref_name }}.tar.gz --generate-notes --verify-tag
+
+  deploy:
+    needs: [ test-backend, test-frontend ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: backend-build
+          path: backend
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+          path: frontend
+
+      - name: Upload backend over SSH
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "backend/out/backend/*"
+          target: /srv/backend
+          strip_components: 3   # drop leading dirs
+          rm: true              # wipe target before copying
+
+      - name: Restart backend
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            sudo systemctl restart backend.service
+            systemctl is-active backend.service
+
+      - name: Upload frontend over SSH
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "frontend/dist/*"
+          target: /srv/www/frontend
+          strip_components: 2   # drop leading dirs
+          rm: true              # wipe target before copying
