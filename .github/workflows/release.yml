@@ -80,6 +80,10 @@ jobs:
       - name: Run backend tests
         run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
+      - name: Init git (required by test-reporter)
+        if: always()
+        run: git init
+
       - name: Report Test Results
         uses: dorny/test-reporter@v3
         if: always() # Ensures report generates even if tests failed
