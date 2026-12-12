@@ -15,6 +15,7 @@ jobs:
         with:
           ref: refs/tags/${{ github.ref_name }}
           repository: Gergo-Hunor-Gergo-vizsgaremek-csoport/vizsgaremek-backend
+          persist-credentials: false
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
@@ -38,11 +39,14 @@ jobs:
           name: backend-build
           path: .
           retention-days: 1
+          include-hidden-files: true
 
   build-frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
