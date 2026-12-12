@@ -108,6 +108,15 @@ jobs:
           name: frontend-build
           path: frontend
 
+      - name: Clean backend directory
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: find /srv/backend -mindepth 1 -delete
+
       - name: Upload backend over SSH
         uses: appleboy/scp-action@v1
         with:
@@ -118,7 +127,7 @@ jobs:
           source: "backend/backend/*"
           target: /srv/backend
           strip_components: 2   # drop leading dirs
-          rm: true              # wipe target before copying
+          overwrite: true
 
       - name: Restart backend
         uses: appleboy/ssh-action@v1
@@ -131,6 +140,15 @@ jobs:
             sudo systemctl restart backend.service
             systemctl is-active backend.service
 
+      - name: Clean frontend directory
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: find /srv/www/frontend -mindepth 1 -delete
+
       - name: Upload frontend over SSH
         uses: appleboy/scp-action@v1
         with:
@@ -141,4 +159,4 @@ jobs:
           source: "frontend/*"
           target: /srv/www/frontend
           strip_components: 1   # drop leading dirs
-          rm: true              # wipe target before copying
+          overwrite: true
