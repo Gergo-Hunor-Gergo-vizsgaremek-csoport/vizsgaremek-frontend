@@ -39,7 +39,6 @@ jobs:
           name: backend-build
           path: .
           retention-days: 1
-          include-hidden-files: true
 
   build-frontend:
     runs-on: ubuntu-latest
@@ -82,7 +81,7 @@ jobs:
           dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
 
       - name: Run backend tests
-        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test --no-build --configuration Release --verbosity diag --logger "trx;LogFileName=test-results.trx"
 
       - name: Init git (required by test-reporter)
         if: always()
