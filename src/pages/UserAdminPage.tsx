@@ -5,9 +5,47 @@ import {Container} from "inversify";
 import styles from "./UserAdminPage.module.scss";
 import type {UserReadDto} from "../dtos/UserReadDto.ts";
 import {useEffect, useState} from "react";
-import {DataGrid} from "../components/DataGrid.tsx";
 import {useNavigate} from "react-router";
 import {AddUserDialog} from "../components/AddUserDialog.tsx";
+import {type ColumnDef,CustomDataGrid} from "../components/CustomDataGrid.tsx";
+
+
+const userColumns:ColumnDef<UserReadDto>[] =[
+    {
+        id: "username",
+        header: "Felhasználónév",
+        accessorKey: "username"
+    },
+    {
+        id: "email",
+        header: "Email",
+        accessorKey:"email"
+    },
+    {
+        id: "sysAdmin",
+        header: "RendszerAdmin",
+        accessorKey: "isSysAdmin",
+        width: "10%",
+        cell: row =>  (row.isSysAdmin)?<i className={`material-icons ${styles.checkMarkIcon}`}>check_circle</i>:<i className={`material-icons ${styles.cancelIcon}`}>cancel</i>
+    },
+    {
+        id: "deviceAdmin",
+        header: "Eszköz Admin",
+        accessorKey: "isDeviceAdmin",
+        width: "10%",
+        cell: row =>  (row.isDeviceAdmin)?<i className={`material-icons ${styles.checkMarkIcon}`}>check_circle</i>:<i className={`material-icons ${styles.cancelIcon}`}>cancel</i>
+
+    },
+    {
+        id: "userAdmin",
+        header: "Felhasználó Admin",
+        accessorKey: "isUserAdmin",
+        width: "10%",
+        cell: row =>  (row.isUserAdmin)?<i className={`material-icons ${styles.checkMarkIcon}`}>check_circle</i>:<i className={`material-icons ${styles.cancelIcon}`}>cancel</i>
+
+    }
+]
+
 
 export function UserAdminPage() {
     const services: Container = useContainer();
@@ -54,9 +92,10 @@ export function UserAdminPage() {
     return (
         <>
         <NavBar onSearchQueryChange={setSearchquery} />
-                {
+
+            {
                     (data)?
-                <DataGrid caption={"Felhasználók"} data={data} pageNumber={pagenum} setPageNumber={setPagenum} maxPageNumber={maxPage} clickEvent={UserClick} showColums={[false,true,true]}/>
+                <CustomDataGrid caption={"Felhasználók"} data={data} columns={userColumns} pageNumber={pagenum} setPageNumber={setPagenum} maxPageNumber={maxPage} clickEvent={UserClick} keyField={"id"}/>
                         :
                         <p>Betöltés...</p>
                 }

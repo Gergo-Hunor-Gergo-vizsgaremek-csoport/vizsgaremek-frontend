@@ -8,6 +8,27 @@ import {TypeService} from "../services/TypeService.ts";
 import {DataGrid} from "../components/DataGrid.tsx";
 import styles from "./TypeSearchPage.module.scss";
 import {AddTypeDialog} from "../components/AddTypeDialog.tsx";
+import {type ColumnDef,CustomDataGrid} from "../components/CustomDataGrid.tsx";
+
+const typeColums : ColumnDef<TypeReadDto>[] =
+    [
+        {
+            id: "name",
+            header: "Név",
+            accessorKey: "name"
+        },
+        {
+            id:"description",
+            header: "Leírás",
+            accessorKey: "description"
+        },
+        {
+            id:"icon",
+            header:"Ikon",
+            accessorKey: "icon"
+        }
+    ]
+
 
 export function TypeSearchPage() {
     const services: Container = useContainer();
@@ -60,7 +81,7 @@ export function TypeSearchPage() {
             <NavBar onSearchQueryChange={setSearchquery} />
                 {
                     (data && maxPage > 0)?
-                        <DataGrid caption={"Típusok"} data={data} clickEvent={ClickedType} pageNumber={pagenum} maxPageNumber={maxPage} setPageNumber={setPagenum} showColums={[false,true,true]}/>
+                        <CustomDataGrid caption={"Típusok"} data={data} columns={typeColums} clickEvent={ClickedType} pageNumber={pagenum} maxPageNumber={maxPage} setPageNumber={setPagenum} keyField={"id"}/>
                         :
                         <></>
                 }

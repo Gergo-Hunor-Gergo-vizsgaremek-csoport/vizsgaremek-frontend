@@ -1,0 +1,26 @@
+@use "../themes/index";
+
+
+@mixin statusSpan()
+{
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.ok{
+  background: color-mix(in srgb,index.$success 15%,transparent);
+  color: index.$success;
+  @include statusSpan;
+}
+
+.warning{
+  background: color-mix(in srgb,index.$warning 15%,transparent);
+  color: index.$warning;
+  @include statusSpan;
+}
+
+.danger{
+  background: color-mix(in srgb,index.$danger 15%,transparent);
+  color: index.$danger;
+  @include statusSpan;
+}
