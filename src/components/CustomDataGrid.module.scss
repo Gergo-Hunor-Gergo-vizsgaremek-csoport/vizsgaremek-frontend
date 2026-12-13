@@ -60,7 +60,7 @@
     }
 
     &:hover {
-      background-color: index.$accent-hover;
+      background-color: transparentize(index.$accent-hover,0.5);
       color: index.$on-accent;
     }
   }
