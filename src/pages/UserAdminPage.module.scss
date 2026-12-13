@@ -27,5 +27,13 @@
 {
   @include buttonMixin;
   background-color: index.$success;
+}
 
+.checkMarkIcon
+{
+  color: index.$success;
+}
+
+.cancelIcon{
+  color: index.$danger;
 }

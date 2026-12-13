@@ -1,9 +1,10 @@
 import {useEffect, useState} from "react";
-import {DataGrid} from "../components/DataGrid.tsx";
 import {useContainer} from "../services/ServiceContext.tsx";
 import {UserService} from "../services/UserService.ts";
 import type {RendelesReadDto} from "../dtos/RendelesReadDto.ts";
 import {NavBar} from "../components/NavBar.tsx";
+import {type ColumnDef, CustomDataGrid} from "../components/CustomDataGrid.tsx";
+import styles from "./MyRendelesekPage.module.scss";
 
 
 export function MyRendelesekPage()
@@ -21,11 +22,37 @@ export function MyRendelesekPage()
         Load();
     }, []);
 
+    const rendelesColumns: ColumnDef<RendelesReadDto>[] = [
+    {
+        id: 'type',
+        header: 'Típus',
+        accessorKey: 'typeId',
+    },
+    {
+        id: 'date',
+        header: 'Rendelés dátuma',
+        accessorKey: 'date',
+        cell: row => new Date(row.date).toLocaleDateString("hu")
+    },
+    {
+        id: 'progress',
+        header: 'Teljesített',
+        cell: row => {
+            return <>
+                <div className={styles.progressTrack}>
+                    <div className={styles.progressFill} style={{width:(100*row.completedQuantity/row.quantity)+'%'}}>{row.completedQuantity}/{row.quantity}</div>
+                </div>
+            </>
+        }
+    },    ]
+
+
+
     return(
         <>
             <NavBar/>
-            <DataGrid caption={"Rendeléseim"} data={rendelesek}>
-            </DataGrid>
+            <CustomDataGrid columns={rendelesColumns} pageNumber={1} setPageNumber={() => {}} maxPageNumber={1} data={rendelesek} keyField={"id"}>
+            </CustomDataGrid>
         </>
     )
 }
