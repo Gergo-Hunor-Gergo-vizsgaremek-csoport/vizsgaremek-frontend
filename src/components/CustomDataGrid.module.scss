@@ -1,23 +1,74 @@
 @use "../themes/index";
 
+.root {
+  margin: 2vh auto;
+  //display: flex;
+  //flex-direction: column;
+  max-width: 80vw;
+  //width: fit-content;
 
-.progressTrack {
-  width: 100%;
-  background-color: index.$muted;
-  height: 5vh;
-  border-radius: 999px;
-  overflow: hidden;
-  padding: min(.5vw, .5vh);
+
+  .wrapper {
+    max-width: 80vw;
+    max-height: 70vh;
+    overflow-x: auto;
+    overflow-y: auto;
+    display: flex;
+    margin: auto;
+  }
+
+  table {
+    width: 80vw;
+    color: index.$text;
+    border-collapse: collapse;
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 0;
+    padding: 1vh 1vw;
+    background-color: index.$elevated;
+    text-align: center;
+  }
+
+  th {
+    background: index.$elevated;
+    font-weight: bold;
+    padding: 0 1rem;
+    position: sticky;
+    top: 0;
+  }
+
+
+  td, th {
+    border-left: 2px solid index.$border;
+    border-right: 2px solid index.$border-strong;
+    padding: 12px;
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+
+  tr {
+    &:nth-child(odd) {
+      background: index.$surface;
+    }
+
+    &:nth-child(even) {
+      background: index.$row-alt;
+    }
+
+    &:hover {
+      background-color: index.$accent-hover;
+      color: index.$on-accent;
+    }
+  }
+
+  thead {
+    tr th {
+      background-color: index.$elevated;
+      color: index.$text;
+    }
+  }
 }
-
-.progressFill {
-  height: 100%;
-  background: index.$accent;
-  border-radius: 999px;
-  margin: auto 0;
-}
-
-
-
-
-
