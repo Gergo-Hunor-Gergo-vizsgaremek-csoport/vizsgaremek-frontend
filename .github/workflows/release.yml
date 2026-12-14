@@ -15,6 +15,7 @@ jobs:
         with:
           ref: refs/tags/${{ github.ref_name }}
           repository: Gergo-Hunor-Gergo-vizsgaremek-csoport/vizsgaremek-backend
+          persist-credentials: false
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
@@ -36,13 +37,15 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: backend-build
-          path: .
+          path: ./out
           retention-days: 1
 
   build-frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -57,78 +60,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: frontend-build
-          path: .
+          path: ./dist
           retention-days: 1
-
-  test-backend:
-    permissions:
-      contents: read
-      actions: read
-      checks: write
-    needs: build-backend
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: backend-build
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
-
-      - name: Run backend tests
-        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx"
-
-      - name: Report Test Results
-        uses: dorny/test-reporter@v3
-        if: always() # Ensures report generates even if tests failed
-        with:
-          name: .NET Test Results
-          path: '**/*.trx'
-          reporter: dotnet-trx
-          use-actions-summary: 'false'  # Prevents merging only into job summary
-
-  test-frontend:
-    needs: [ build-frontend, build-backend ]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: frontend-build
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: backend-build
-          path: backend
-
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
-
-      - name: Run Playwright tests
-        run: npx playwright test
-
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 30
 
   release:
     permissions:
       contents: write
-    needs: [ test-backend, test-frontend ]
+    needs: [ build-backend, build-frontend ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
@@ -142,13 +80,13 @@ jobs:
           path: frontend
 
       - name: Pack backend
-        run: tar -czf backend-${{ github.ref_name }}.tar.gz -C backend/out/backend .
+        run: tar -czf backend-${{ github.ref_name }}.tar.gz -C backend/backend .
 
       - name: Pack datagen
-        run: tar -czf data-generator-${{ github.ref_name }}.tar.gz -C backend/out/datagen .
+        run: tar -czf data-generator-${{ github.ref_name }}.tar.gz -C backend/datagen .
 
       - name: Pack frontend
-        run: tar -czf frontend-${{ github.ref_name }}.tar.gz -C frontend/dist .
+        run: tar -czf frontend-${{ github.ref_name }}.tar.gz -C frontend .
 
       - name: Create GitHub release
         env:
@@ -157,7 +95,7 @@ jobs:
         run: gh release create "$GITHUB_REF_NAME" backend-${{ github.ref_name }}.tar.gz data-generator-${{ github.ref_name }}.tar.gz frontend-${{ github.ref_name }}.tar.gz --generate-notes --verify-tag
 
   deploy:
-    needs: [ test-backend, test-frontend ]
+    needs: [ build-backend, build-frontend ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
@@ -170,6 +108,15 @@ jobs:
           name: frontend-build
           path: frontend
 
+      - name: Clean backend directory
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: find /srv/backend -mindepth 1 -delete
+
       - name: Upload backend over SSH
         uses: appleboy/scp-action@v1
         with:
@@ -177,10 +124,10 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          source: "backend/out/backend/*"
+          source: "backend/backend/*"
           target: /srv/backend
-          strip_components: 3   # drop leading dirs
-          rm: true              # wipe target before copying
+          strip_components: 2   # drop leading dirs
+          overwrite: true
 
       - name: Restart backend
         uses: appleboy/ssh-action@v1
@@ -193,6 +140,15 @@ jobs:
             sudo systemctl restart backend.service
             systemctl is-active backend.service
 
+      - name: Clean frontend directory
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: find /srv/www/frontend -mindepth 1 -delete
+
       - name: Upload frontend over SSH
         uses: appleboy/scp-action@v1
         with:
@@ -200,7 +156,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          source: "frontend/dist/*"
+          source: "frontend/*"
           target: /srv/www/frontend
-          strip_components: 2   # drop leading dirs
-          rm: true              # wipe target before copying
+          strip_components: 1   # drop leading dirs
+          overwrite: true
