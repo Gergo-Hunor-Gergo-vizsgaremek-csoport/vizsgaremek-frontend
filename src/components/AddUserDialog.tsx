@@ -22,6 +22,7 @@ export function AddUserDialog({isOpen,setIsOpen}: AddTypeDialogProps) {
     const [emailError, setEmailError] = useState<string | null>(null);
     const [passwordError, setPasswordError] = useState<string | null>(null);
 
+    const [showPassword, setShowPassword] = useState(false);
 
     async function AddUser()
     {
@@ -106,11 +107,20 @@ export function AddUserDialog({isOpen,setIsOpen}: AddTypeDialogProps) {
         <dialog open={isOpen} className={styles.root} ref={dialogRef} onClose={() =>setIsOpen(false)} closedby={"any"}>
             <h1>Új felhasználó hozzáadása</h1>
             <div className={styles.addUserDiv}>
-                <input value={username} onChange={e => setUsername(e.currentTarget.value)} placeholder={"Felhasználónév"}/><br/>
+                <input value={username} type={"text"} onChange={e => setUsername(e.currentTarget.value)} placeholder={"Felhasználónév"}/><br/>
                 <p className={styles.errorP}>{usernameError}</p>
                 <input value={email} type={"email"} onChange={e => setEmail(e.currentTarget.value)} placeholder={"Email cím"}/><br/>
                 <p className={styles.errorP}>{emailError}</p>
-                <input value={password} type={"password"} onChange={e => setPassword(e.currentTarget.value)} placeholder={"Jelszó"}/><br/>
+                <div className={styles.passWordWrapper}>
+                    <input value={password} type={(showPassword)?"text":"password"} onChange={e => setPassword(e.currentTarget.value)} placeholder={"Jelszó"}/><br/>
+                    <button className={styles.showPasswordButton} onClick={() =>setShowPassword(!showPassword)}>
+                        {
+                            (showPassword)?
+                                <i className={`material-icons`}>visibility_off</i>:
+                                <i className={`material-icons`}>visibility</i>
+                        }
+                    </button>
+                </div>
                 <p className={styles.errorP}>{passwordError}</p>
                 <button onClick={AddUser} className={styles.submitButton}>Hozzáadás</button>
             </div>

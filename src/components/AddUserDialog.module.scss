@@ -55,6 +55,24 @@
       margin-top: 0;
     }
 
+    .passWordWrapper{
+      display: inline-flex;
+      position: relative;
+    }
+
+
+    .showPasswordButton{
+      position: absolute;
+      right: 5px;
+      top : 3px;
+      background-color: transparent;
+      border: none;
+      width: fit-content;
+      height: fit-content;
+    }
+
+
+
     .submitButton{
       margin: auto;
       font-size: 20px;

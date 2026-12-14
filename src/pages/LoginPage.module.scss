@@ -6,7 +6,6 @@
   width: 100vw;
   height: 100vh;
   justify-content: center;
-  align-content: center;
   align-items: center;
   background: index.$surface;
 
@@ -16,6 +15,7 @@
     flex-direction: column;
     border-radius: 40px;
     background-color: index.$elevated;
+    align-items: center;
     padding: 2vh;
 
     h1, h2, a
@@ -62,8 +62,9 @@
     {
       margin-bottom: 3vh;
       text-align: center;
-      height: max(3vw);
+      height: 3vh;
       width: max(20vw,200px);
+      min-height: fit-content;
       align-self: center;
 
       border-radius: 10px;
@@ -79,7 +80,22 @@
       {
         color: index.$faint;
       }
+    }
 
+    .passWordWrapper{
+      display: inline-flex;
+      position: relative;
+    }
+
+
+    .showPasswordButton{
+      position: absolute;
+      right: 5px;
+      top : 3px;
+      background-color: transparent;
+      border: none;
+      width: fit-content;
+      height: fit-content;
     }
 
     .errorP
