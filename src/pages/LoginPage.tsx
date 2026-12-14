@@ -17,6 +17,7 @@ export function LoginPage() {
 
     const location = useLocation();
 
+    const [showPassword, setShowPassword] = useState(false);
 
     async function SendLogin()
     {
@@ -43,7 +44,16 @@ export function LoginPage() {
                 <h1>Üdvözöljük az SZ-3 projekt leltármenedzselő applikálicójában!</h1>
                 <h2>Kérem jelentkezzen be!</h2>
                 <input className={styles.loginInput} name={"username"} value={username} onChange={(e) =>setUsername(e.currentTarget.value)} type="text" placeholder="Felhasználónév"/>
-                <input className={styles.loginInput} name={"password"} value={password} onChange={(e) => setPassword(e.currentTarget.value)} type="password" placeholder="Jelszó" />
+                <div className={styles.passWordWrapper}>
+                <input className={styles.loginInput} name={"password"} value={password} onChange={(e) => setPassword(e.currentTarget.value)} type={(showPassword)?"text":"password"} placeholder="Jelszó" />
+                    <button className={styles.showPasswordButton} onClick={()=>setShowPassword(!showPassword)}>
+                        {
+                            (showPassword)?
+                            <i className={`material-icons`}>visibility_off</i>:
+                            <i className={`material-icons`}>visibility</i>
+                        }
+                    </button>
+                </div>
                 <a>Elfelejtett jelszó?</a>
                 <button onClick={SendLogin} className={styles.loginButton}>Bejelentkezés</button>
                 {(error)?<p className={styles.errorP}>Helytelen felhasználónév vagy jelszó!</p>:<></>}
