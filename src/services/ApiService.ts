@@ -2,7 +2,8 @@ import {injectable} from "inversify";
 
 @injectable()
 export class ApiService {
-  private baseUrl = "http://localhost:5193";
+  //private baseUrl = "http://localhost:5193";
+  private baseUrl = import.meta.env.VITE_API_BASE_URL;
 
   async get<T>(endpoint: string): Promise<T> {
     console.log("GET", `${this.baseUrl}${endpoint}`);
