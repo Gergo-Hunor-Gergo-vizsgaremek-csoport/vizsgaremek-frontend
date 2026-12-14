@@ -5,7 +5,6 @@ import type {TypeReadDto} from "../dtos/TypeReadDto.ts";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
 import {TypeService} from "../services/TypeService.ts";
-import {DataGrid} from "../components/DataGrid.tsx";
 import styles from "./TypeSearchPage.module.scss";
 import {AddTypeDialog} from "../components/AddTypeDialog.tsx";
 import {type ColumnDef,CustomDataGrid} from "../components/CustomDataGrid.tsx";
