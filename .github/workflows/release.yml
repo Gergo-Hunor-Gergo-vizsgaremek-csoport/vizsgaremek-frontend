@@ -26,7 +26,10 @@ jobs:
         run: dotnet restore -r linux-x64 -p:UseAppHost=false
 
       - name: Build backend
-        run: dotnet build --no-restore --configuration Release -r linux-x64 -p:UseAppHost=false
+        run: dotnet build VizsgaremekBackend/VizsgaremekBackend.csproj --no-restore --configuration Release -r linux-x64 -p:UseAppHost=false
+
+      - name: Build datagen
+        run: dotnet build VizsgaremekBackend.DataGenerator/VizsgaremekBackend.DataGenerator.csproj --no-restore --configuration Release -r linux-x64 -p:UseAppHost=false
 
       - name: publish backend
         run: dotnet publish VizsgaremekBackend/VizsgaremekBackend.csproj --no-build -c Release -o ./out/backend -r linux-x64 -p:UseAppHost=false
