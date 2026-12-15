@@ -23,16 +23,16 @@ jobs:
           dotnet-version: '10.x' # Specify your .NET version (e.g., 6.0.x, 7.0.x, 8.0.x)
 
       - name: Restore backend dependencies
-        run: dotnet restore
+        run: dotnet restore -r linux-x64 -p:UseAppHost=false
 
       - name: Build backend
-        run: dotnet build --no-restore --configuration Release
+        run: dotnet build --no-restore --configuration Release -r linux-x64 -p:UseAppHost=false
 
       - name: publish backend
-        run: dotnet publish VizsgaremekBackend/VizsgaremekBackend.csproj --no-build -c Release -o ./out/backend
+        run: dotnet publish VizsgaremekBackend/VizsgaremekBackend.csproj --no-build -c Release -o ./out/backend -r linux-x64 -p:UseAppHost=false
 
       - name: publish datagen
-        run: dotnet publish VizsgaremekBackend.DataGenerator/VizsgaremekBackend.DataGenerator.csproj --no-build -c Release -o ./out/datagen
+        run: dotnet publish VizsgaremekBackend.DataGenerator/VizsgaremekBackend.DataGenerator.csproj --no-build -c Release -o ./out/datagen -r linux-x64 -p:UseAppHost=false
 
       - uses: actions/upload-artifact@v7
         with:
