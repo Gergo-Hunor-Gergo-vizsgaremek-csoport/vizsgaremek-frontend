@@ -5,4 +5,5 @@ export interface KolcsonzesReadDto {
     isActive: boolean;
     date: string;
     expirationDate: string;
+    typeName: string;
 }

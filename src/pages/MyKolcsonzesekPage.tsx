@@ -9,9 +9,9 @@ import styles from "./MyKolcsonzesekPage.module.scss";
 
 const kolcsonzesColumns: ColumnDef<KolcsonzesReadDto>[] = [
     {
-        id: "peldanyid",
-        header: "Peldanyid",
-        accessorKey: "peldanyId"
+        id: "typename",
+        header: "Típus",
+        accessorKey: "typeName"
     },
     {
         id: "date",
