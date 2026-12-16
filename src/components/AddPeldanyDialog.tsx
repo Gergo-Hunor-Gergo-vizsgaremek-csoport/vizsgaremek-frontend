@@ -1,10 +1,10 @@
 import styles from "./AddPeldanyDialog.module.scss";
-import { useState } from "react";
-import type { ChangeEvent } from "react";
-import { useContainer } from "../services/ServiceContext.tsx";
-import { PeldanyService } from "../services/PeldanyService.ts";
-import type { PeldanyWriteDto } from "../dtos/PeldanyWriteDto.ts";
-import type { PeldanyReadDto } from "../dtos/PeldanyReadDto.ts";
+import type {ChangeEvent} from "react";
+import {useState} from "react";
+import {useContainer} from "../services/ServiceContext.tsx";
+import {PeldanyService} from "../services/PeldanyService.ts";
+import type {PeldanyWriteDto} from "../dtos/PeldanyWriteDto.ts";
+import type {PeldanyReadDto} from "../dtos/PeldanyReadDto.ts";
 
 interface AddPeldanyDialogProps {
     isOpen: boolean;
@@ -46,8 +46,7 @@ export function AddPeldanyDialog({ isOpen, setIsOpen, typeId }: AddPeldanyDialog
 
     // Validációs ellenőrzés küldés előtt
     function Checked(): boolean {
-        let approved: boolean = true;
-        return approved;
+        return true;
     }
 
     // Új példány összeállítása és elküldése a szervernek

@@ -8,6 +8,7 @@ import {RendelesService} from "../services/RendelesService.ts";
 import styles from "./TypePage.module.scss";
 import {NavBar} from "../components/NavBar.tsx";
 import {useLogin} from "../services/LoginContext.tsx";
+import {ApiService} from "../services/ApiService.ts";
 
 export function TypePage()
 {
@@ -22,6 +23,7 @@ export function TypePage()
     const services: Container = useContainer();
     const typeService: TypeService = services.get(TypeService);
     const rendelesService: RendelesService = services.get(RendelesService);
+    const apiService = services.get(ApiService);
 
     //const [imageSrc, setImageSrc] = useState(null);
     const {user} = useLogin();
@@ -100,7 +102,7 @@ export function TypePage()
         <div className={styles.root}>
         <div className={styles.productContainer}>
             <div className={styles.imageWrapper}>
-                <img className={styles.imagePlaceholder}  src={`http://localhost:5193/Image/${item.icon}`} style={{maxWidth:"100%",height:"auto"}} alt={"kép helye"} />
+                <img className={styles.imagePlaceholder}  src={`${apiService.baseUrl}/Image/${item.icon}`} style={{maxWidth:"100%",height:"auto"}} alt={"kép helye"} />
             </div>
 
             <div className={styles.productDetails}>
@@ -124,4 +126,4 @@ export function TypePage()
         </div>
         </div>
     </>
-    )};
+    )}
