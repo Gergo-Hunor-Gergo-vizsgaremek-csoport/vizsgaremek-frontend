@@ -48,6 +48,6 @@ export function MyRendelesek()
 
 
     return(
-            <CustomDataGrid columns={rendelesColumns} pageNumber={1} setPageNumber={() => {}} maxPageNumber={1} data={rendelesek} keyField={"id"}/>
+            <CustomDataGrid columns={rendelesColumns} pageNumber={1} setPageNumber={() => {}} maxPageNumber={1} data={rendelesek} caption="Rendeléseim" keyField={"id"}/>
     )
 }
