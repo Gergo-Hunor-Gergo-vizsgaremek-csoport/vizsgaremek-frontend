@@ -7,106 +7,111 @@ $fontsize: 16px;
   align-content: center;
   color: index.$text;
   text-decoration: none;
-  display: block;
-  padding: 0.5vh 1vw;
+  display: inline-block;
+  padding: 1vh 1vw;
   box-sizing: border-box;
   height: 5vh;
-  width: fit-content;
   text-wrap: nowrap;
+  border-radius: 999px;
 
   &:hover {
     background-color: index.$accent-subtle  ;
   }
 }
 
+
 .root{
-  background-color: index.$elevated;
-  font-size: $fontsize;
   display: flex;
-  justify-content: center;
+  min-height: fit-content;
 
-
-  .scroll{
-    display: flex;
-    flex-direction: row;
-    overflow-x: auto;
-  }
-
-  .navsearch  //div az inputtal és az ikonnal benne
-  {
-    box-sizing: border-box;
-    display: flex;
-    margin-top: 0.5vh;
-    margin-bottom: 0.5vh;
-    text-align: center;
-    height: 4vh;
-    min-height: 30px;
-    background: index.$surface;
-  }
-
-  .searchInput //input mező
-  {
-    font-size: $fontsize;
-    border: none;
-    padding-left: 10px;
-    background-color: index.$surface;
-    color: index.$text;
-    margin-left: 2px;
-
-    &:focus-visible {
-      outline: 2px solid index.$accent;
-    }
-
-    &::placeholder {
-      color: index.$faint;
-    }
-  }
-
-  .searchicon
-  {
-    align-content: center;
-    background-color: index.$surface;
-    color: index.$faint;
-    width: 4vh;
-    height: 4vh;
-    margin-left: 4px;
-    min-width: 30px;
-    min-height: 30px;
-  }
-
-  .navbarItem
-  {
-    @include navbarItemMixin;
+  .menu {
+    margin: auto;
+    min-width: fit-content;
     background-color: index.$elevated;
-  }
+    font-size: $fontsize;
+    display: flex;
+    padding: 0 1vw;
+    border-radius: 999px;
+    align-items: center;
+    min-height: fit-content;
+    justify-content: center;
+    width: 50vw;
 
-  .dropdownMenu
-  {
-    background-color: index.$elevated-2;
-  }
+    .scroll {
+      width: 100%;
+      min-width: 0;
+      max-width: 80vw;
+      display: flex;
+      flex-direction: row;
+      overflow: auto;
+      gap: 1vw;
+      align-items: center;
+      box-sizing: border-box;
+      text-align: center;
+      align-content: center;
+      padding: 5px 0;
+    }
 
-  .navbarDropdownItem
-  {
-    @include navbarItemMixin;
-    background-color: index.$elevated-2;
-    padding: 0;
-    width: 100%;
-    text-align: center;
-    box-sizing: border-box;
+    .navsearch //div az inputtal és az ikonnal benne
+    {
+      position: relative;
+      display: inline-flex;
+      border-radius: 999px;
+      align-items: center;
+      justify-content: center;
+      min-width: fit-content;
+    }
 
-    a{
-      display: block;
-      text-decoration: none;
+    .searchInput //input mező
+    {
+      margin-left: 0.5vw;
+      height: 4vh;
+      width: 15vw;
+      min-width: 150px;
+      padding-right: 2.5rem;
+      font-size: $fontsize;
+      border: none;
+      padding-left: 10px;
+      background-color: index.$surface;
       color: index.$text;
-      padding: 1vh 2vw;
+      border-radius: 999px;
+      text-align: center;
+
+      &:focus-visible {
+        outline: 2px solid index.$accent;
+      }
+
+      &::placeholder {
+        color: index.$faint;
+      }
+    }
+
+    .searchicon {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .navbarItem {
+      @include navbarItemMixin;
+      background-color: index.$elevated;
+    }
+
+    .personNavbarItem{
+      @include navbarItemMixin;
+      background-color: index.$elevated;
+      display: inline-flex;
+    }
+
+    .personIcon {
+      align-content: center;
+      padding-right: 2px;
+      display: inline-block;
+      text-align: center;
+      margin: auto;
+      width: fit-content;
+      box-sizing: border-box;
     }
   }
-
-  .personIcon
-  {
-    width:100%;
-    height:100%;
-    align-content:center;
-  }
-
 }

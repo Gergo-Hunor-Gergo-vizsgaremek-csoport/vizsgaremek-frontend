@@ -2,12 +2,11 @@ import {useEffect, useState} from "react";
 import {useContainer} from "../services/ServiceContext.tsx";
 import {UserService} from "../services/UserService.ts";
 import type {RendelesReadDto} from "../dtos/RendelesReadDto.ts";
-import {NavBar} from "../components/NavBar.tsx";
-import {type ColumnDef, CustomDataGrid} from "../components/CustomDataGrid.tsx";
-import styles from "./MyRendelesekPage.module.scss";
+import {type ColumnDef, CustomDataGrid} from "./CustomDataGrid.tsx";
+import styles from "./MyRendelesek.module.scss";
 
 
-export function MyRendelesekPage()
+export function MyRendelesek()
 {
     const services = useContainer();
     const userservice = services.get(UserService)
@@ -49,10 +48,6 @@ export function MyRendelesekPage()
 
 
     return(
-        <>
-            <NavBar/>
-            <CustomDataGrid columns={rendelesColumns} pageNumber={1} setPageNumber={() => {}} maxPageNumber={1} data={rendelesek} keyField={"id"}>
-            </CustomDataGrid>
-        </>
+            <CustomDataGrid columns={rendelesColumns} pageNumber={1} setPageNumber={() => {}} maxPageNumber={1} data={rendelesek} caption="Rendeléseim" keyField={"id"}/>
     )
 }

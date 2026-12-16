@@ -2,9 +2,8 @@ import {type ReactNode, useEffect, useState} from "react";
 import {useContainer} from "../services/ServiceContext.tsx";
 import {UserService} from "../services/UserService.ts";
 import type {KolcsonzesReadDto} from "../dtos/KolcsonzesReadDto.ts";
-import {NavBar} from "../components/NavBar.tsx";
-import {type ColumnDef, CustomDataGrid} from "../components/CustomDataGrid.tsx";
-import styles from "./MyKolcsonzesekPage.module.scss";
+import {type ColumnDef, CustomDataGrid} from "./CustomDataGrid.tsx";
+import styles from "./MyKolcsonzesek.module.scss";
 
 
 const kolcsonzesColumns: ColumnDef<KolcsonzesReadDto>[] = [
@@ -59,7 +58,7 @@ function ExpirationTag(expirationDate: Date): ReactNode{
 }
 
 
-export function MyKolcsonzesekPage()
+export function MyKolcsonzesek()
 {
     const services = useContainer();
     const userservice = services.get(UserService)
@@ -75,9 +74,6 @@ export function MyKolcsonzesekPage()
     }, []);
 
     return(
-        <>
-            <NavBar/>
             <CustomDataGrid caption={"Kölcsönzéseim"} data={kolcsonzesek} columns={kolcsonzesColumns} pageNumber={1} setPageNumber={()=> {}} maxPageNumber={1} keyField={"id"}/>
-        </>
     )
 }
