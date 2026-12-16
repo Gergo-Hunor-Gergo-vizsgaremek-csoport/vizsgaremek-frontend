@@ -26,7 +26,7 @@ export function MyRendelesekPage()
     {
         id: 'type',
         header: 'Típus',
-        accessorKey: 'typeId',
+        accessorKey: 'typeName',
     },
     {
         id: 'date',

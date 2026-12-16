@@ -5,4 +5,5 @@ export interface RendelesReadDto {
     date: Date;
     quantity: number;
     completedQuantity: number;
+    typeName: string;
 }

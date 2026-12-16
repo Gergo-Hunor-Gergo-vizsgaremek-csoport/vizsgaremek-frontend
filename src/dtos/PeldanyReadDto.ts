@@ -13,4 +13,5 @@ export interface PeldanyReadDto {
     isSelejtSugg: boolean;
     children: PeldanyReadDto[];
     selejtDate: Date;
+    typeName: string;
 }
