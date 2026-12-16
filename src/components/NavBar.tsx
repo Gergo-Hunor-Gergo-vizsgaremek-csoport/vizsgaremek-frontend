@@ -1,16 +1,12 @@
 import styles from "./NavBar.module.scss"
 import {useState ,useEffect, useRef} from "react";
 import {useLogin} from "../services/LoginContext.tsx";
-import {useContainer} from "../services/ServiceContext.tsx";
-import {UserService} from "../services/UserService.ts";
 
 interface NavBarProps {
     onSearchQueryChange?: (query: string) => void;
 }
 
 export function NavBar({onSearchQueryChange}: NavBarProps) {
-    const services = useContainer()
-    const userservice = services.get(UserService);
     const menuRef = useRef<HTMLDivElement | null>(null);
     const [open, setOpen] = useState(false);
     const {user} = useLogin();
@@ -31,14 +27,6 @@ export function NavBar({onSearchQueryChange}: NavBarProps) {
             document.removeEventListener("mousedown", onClick);
         }
     },[open]);
-
-    async function Logout()
-    {
-        await userservice.logout();
-        document.location.reload();
-    }
-
-
 
     function SearchChange(query: string)
     {
@@ -69,7 +57,6 @@ export function NavBar({onSearchQueryChange}: NavBarProps) {
                                 <li className={styles.navbarDropdownItem}><a href={"/user/:AKTUALISUSERID"}>Aktuális felhasználó</a></li>
                                 <li className={styles.navbarDropdownItem}><a href={"/me/rendelesek"}>Rendeléseim</a></li>
                                 <li className={styles.navbarDropdownItem}><a href={"/me/kolcsonzesek"}>Kölcsönzéseim</a></li>
-                                <li className={styles.navbarDropdownItem}><a onClick={Logout}>Kijelentkezés</a></li>
                             </ul>
                         </div>
                     </div>

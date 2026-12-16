@@ -1,4 +1,3 @@
-
 import {Route, Routes} from "react-router";
 import {ProtectedRoute} from "./services/ProtectedRoute.tsx";
 import {TypeSearchPage} from "./pages/TypeSearchPage.tsx";
@@ -10,9 +9,8 @@ import {SinglePeldanyPage} from "./pages/SinglePeldanyPage.tsx";
 import {UserPage} from "./pages/UserPage.tsx";
 import {RendelesPage} from "./pages/RendelesPage.tsx";
 import {LoginPage} from "./pages/LoginPage.tsx";
-import {MyRendelesekPage} from "./pages/MyRendelesekPage.tsx";
-import {MyKolcsonzesekPage} from "./pages/MyKolcsonzesekPage.tsx";
 import {NotFoundPage} from "./pages/NotFoundPage.tsx";
+import {MyPage} from "./pages/MyPage.tsx";
 
 function App() {
         //Only login should be available for not logged in users
@@ -28,8 +26,7 @@ function App() {
                 <Route path="/single/:peldanyId" element={<SinglePeldanyPage/>} />
                 <Route path="/useradmin" element={<UserAdminPage/>}/>
                 <Route path="/user/:userId" element={<UserPage/>}/>
-                <Route path="/me/rendelesek" element={<MyRendelesekPage/>}/>
-                <Route path="/me/kolcsonzesek" element={<MyKolcsonzesekPage/>}/>
+                <Route path="/me" element={<MyPage/>}/>
                 <Route path="/rendeles/:rendelesId" element={<RendelesPage/>}/>
                 <Route path="/log" element={<LogPage/>}/>
                 <Route path="/*" element={<NotFoundPage/>}/>
