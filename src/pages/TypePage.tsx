@@ -126,4 +126,4 @@ export function TypePage()
         </div>
         </div>
     </>
-    )};
+    )}

@@ -58,7 +58,7 @@ export function PeldanyPage()
         <>
             <NavBar onSearchQueryChange={()=>{}} />
             {
-                (data && data !== null)?
+                (data)?
                     <DataGrid caption={"Single példány"} data={data} clickEvent={ClickedOnSingle} pageNumber={pageNumber} maxPageNumber={maxPage} setPageNumber={setPageNumber} showColums={[true,false,true, true, false, false, false, false, false, false, false, false, false, false]}/>
                     :
                     <p>Betöltés...</p>

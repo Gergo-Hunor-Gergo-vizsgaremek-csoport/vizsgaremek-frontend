@@ -41,7 +41,6 @@ export function SinglePeldanyPage()
         if (!peldanyId)
         {
             return;
-            console.log("Say that again!");
         }
 
         let result = await peldanyService.get(peldanyId);
